@@ -22,8 +22,19 @@ import { BriefingCard } from "./desk/BriefingCard";
 import { BossIntro } from "./desk/BossIntro";
 import { CanonizeCard } from "./desk/CanonizeCard";
 import { CollapsedCard } from "./desk/CollapsedCard";
+import { Welcome } from "./desk/Welcome";
 
 type DrawerName = "rb" | "reg" | "exh";
+
+/** Per-tab flag so the cold open shows once a session, not on every hot-reload. */
+const BOOT_KEY = "pp:booted";
+const bootedThisSession = (() => {
+  try {
+    return sessionStorage.getItem(BOOT_KEY) === "1";
+  } catch {
+    return false;
+  }
+})();
 
 export default function App() {
   const {
@@ -38,10 +49,24 @@ export default function App() {
     defenseUnlocked,
     strikeLimit,
     totalLevels,
+    division,
   } = useCampaign();
 
   const [drawer, setDrawer] = useState<DrawerName | null>(null);
   const [citeTarget, setCiteTarget] = useState<string | null>(null);
+  // The one-time cold open (splash → orientation) runs before the desk boots, so the
+  // first thing a player sees is the pitch — not an abrupt Docket-1 briefing. It shows
+  // once per browser-tab session: survives a hot-reload/refresh, resets in a new tab.
+  const [booted, setBooted] = useState(bootedThisSession);
+  const enter = () => {
+    try {
+      sessionStorage.setItem(BOOT_KEY, "1");
+    } catch {
+      // sessionStorage can throw in private modes / sandboxed frames — the flag is a
+      // nicety, so fall back to in-memory state and never block entering the desk.
+    }
+    setBooted(true);
+  };
 
   const { phase } = state;
   const canStamp = phase === "docket" || phase === "boss";
@@ -64,15 +89,23 @@ export default function App() {
 
   const rbView = rulebookView(state.permanent, state.encountered, level?.workingPrecedentId, currentCase?.regime);
   const caseLabel = showingBoss ? "Boss" : `${queuePosition.index} / ${queuePosition.total}`;
-  const docketNo = Math.min(state.levelIndex + 1, totalLevels);
   const graduated = phase === "graduated";
+
+  if (!booted) {
+    return (
+      <div className="app">
+        <div className="screen">
+          <Welcome totalLevels={totalLevels} onEnter={enter} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="app">
       <div className="screen">
         <Hud
-          docket={docketNo}
-          totalLevels={totalLevels}
+          division={division}
           caseLabel={caseLabel}
           strikes={state.strikes}
           strikeLimit={strikeLimit}
@@ -135,8 +168,7 @@ export default function App() {
           {phase === "briefing" && level && (
             <BriefingCard
               level={level}
-              levelNo={state.levelIndex + 1}
-              totalLevels={totalLevels}
+              division={division}
               rotationDepartment={rotatedInto?.department ?? null}
               term={state.term}
               onProceed={proceed}

@@ -20,7 +20,7 @@
  */
 
 import { useMemo, useReducer } from "react";
-import type { Case, Ruling } from "../engine/types";
+import type { Case, Regime, Ruling } from "../engine/types";
 import { evaluate, type Verdict } from "../engine/evaluate";
 import type { Terminology } from "../engine/factors";
 import { regimeOf } from "../engine/regimes";
@@ -38,6 +38,68 @@ export type Phase =
   | "graduated";
 
 export const STRIKE_LIMIT = 3;
+
+/** Display names for the five bodies of law the campaign rotates through. */
+const DIVISION_NAMES: Record<Regime, string> = {
+  copyright: "Copyright",
+  trademark: "Trademark",
+  patent: "Patent",
+  "trade-secret": "Trade Secrets",
+  cfaa: "Computer Access",
+};
+
+export interface Division {
+  id: Regime;
+  name: string;
+  /** The level indices that belong to this division, in campaign order. */
+  levelIndexes: number[];
+}
+
+/**
+ * The campaign's divisions in first-appearance order, each carrying its level
+ * indices. Derived once from the level spine, so authoring new masters re-chapters
+ * the arc automatically. This is what lets the HUD show "chapter N of 5" instead of a
+ * lone "docket 12 of 31" — reframing a long queue as a career across a handful of
+ * divisions (the onboarding motivation fix).
+ */
+export const CAMPAIGN_DIVISIONS: Division[] = (() => {
+  const order: Regime[] = [];
+  const byRegime = new Map<Regime, number[]>();
+  LEVELS.forEach((lvl, i) => {
+    const r = (lvl.regime ?? "copyright") as Regime;
+    if (!byRegime.has(r)) {
+      byRegime.set(r, []);
+      order.push(r);
+    }
+    byRegime.get(r)!.push(i);
+  });
+  return order.map((id) => ({ id, name: DIVISION_NAMES[id], levelIndexes: byRegime.get(id)! }));
+})();
+
+export type DivisionStatus = "done" | "current" | "upcoming";
+
+/** The HUD's chaptered read of where a given level sits in the division arc. */
+export function divisionProgressOf(levelIndex: number) {
+  const index = Math.max(
+    0,
+    CAMPAIGN_DIVISIONS.findIndex((d) => d.levelIndexes.includes(levelIndex)),
+  );
+  const division = CAMPAIGN_DIVISIONS[index];
+  const docketInDivision = division.levelIndexes.indexOf(levelIndex) + 1;
+  return {
+    name: division.name,
+    /** 0-based position of the current division in the arc. */
+    index,
+    /** Total number of divisions in the campaign (the rail's segment count). */
+    count: CAMPAIGN_DIVISIONS.length,
+    docketInDivision,
+    divisionSize: division.levelIndexes.length,
+    rail: CAMPAIGN_DIVISIONS.map((d, i): { name: string; status: DivisionStatus } => ({
+      name: d.name,
+      status: i < index ? "done" : i === index ? "current" : "upcoming",
+    })),
+  };
+}
 
 /**
  * Seeded draw (docs/CASE_FACTORY.md §7). A master level carries a large pool of
@@ -360,5 +422,7 @@ export function useCampaign() {
     defenseUnlocked,
     strikeLimit: STRIKE_LIMIT,
     totalLevels: LEVELS.length,
+    /** Chaptered progress for the HUD: which of the five divisions, and where within it. */
+    division: divisionProgressOf(state.levelIndex),
   };
 }

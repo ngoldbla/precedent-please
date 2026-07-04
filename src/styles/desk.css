@@ -227,6 +227,37 @@ button {
   background: var(--surface-1);
 }
 
+/* Division rail — five flat segments under the HUD row, one per body of law.
+   Chapters the 31-docket arc into "chapter N of 5" so early progress never reads
+   as a near-empty bar (onboarding motivation). Equal widths keep the five divisions
+   weighted the same on screen, regardless of how many dockets each holds. */
+.hud__rail {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  padding: 0 16px 5px;
+  background: var(--canvas);
+}
+.railseg {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  background: var(--surface-2); /* upcoming divisions */
+  overflow: hidden;
+}
+.railseg.is-done {
+  background: var(--primary); /* a division you've already settled */
+}
+.railseg.is-current {
+  background: #d0e2ff; /* Carbon blue-20 — the "you are here" track */
+}
+.railseg__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--primary); /* within-division progress */
+  transition: width 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
 /* ============ Stage — holds the case + drawers + result ============ */
 .stage {
   position: relative;
@@ -1151,6 +1182,250 @@ button {
   line-height: 1.6;
   color: var(--inverse-ink-muted);
   max-width: 60ch;
+}
+
+/* ============ Cold open — splash + orientation (src/desk/Welcome.tsx) ============ */
+/* The one-time boot sequence. Charcoal inverse-canvas, so it bookends the dark
+   career-complete `.done` endcap. Carbon rules hold: flat corners, one blue accent. */
+.boot {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: var(--inverse-canvas);
+  color: var(--inverse-ink);
+  overflow-y: auto;
+}
+
+/* --- Beat 1: splash (a full-bleed clickable wordmark) ---
+   Art seam (public/art/README.md, key `title-bg`): the splash carries the
+   `frame--title-bg` class. Today it renders the vignette-over-charcoal below. To swap
+   in real art, add ONE layer to `.frame--title-bg` — no component change:
+     .frame--title-bg { background-image: url("/art/title-bg.png"); background-size: cover; background-position: center; }
+   The radial vignette here doubles as a legibility scrim so the wordmark stays
+   readable over whatever art lands. */
+.boot--splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  padding: 48px;
+  border: 0;
+  font-family: inherit;
+  text-align: center;
+  color: var(--inverse-ink);
+  cursor: pointer;
+  animation: bootFade 0.5s ease both;
+}
+.frame--title-bg {
+  background-color: var(--inverse-canvas);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+/* Vignette / legibility scrim, painted above any title-bg art via a pseudo-element so
+   the seam rule above only ever owns the image. */
+.frame--title-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 85% at 50% 42%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+}
+.boot--splash > * {
+  position: relative; /* keep the wordmark stack above the ::before scrim */
+  z-index: 1;
+}
+.boot__kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.32px;
+  text-transform: uppercase;
+  color: var(--inverse-ink-muted);
+}
+.boot__wordmark {
+  margin: 0;
+  font-size: clamp(2.75rem, 9vw, 5rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+.boot__id {
+  margin: 6px 0 0;
+  font-size: 14px;
+  letter-spacing: 0.16px;
+  color: var(--inverse-ink-muted);
+}
+.boot__hint {
+  margin-top: 22px;
+  font-size: 12px;
+  letter-spacing: 0.32px;
+  text-transform: uppercase;
+  color: var(--inverse-ink-muted);
+  border-top: 1px solid #393939;
+  padding-top: 14px;
+  animation: bootPulse 1.8s ease-in-out infinite;
+}
+
+/* --- Beat 2: orientation (the pitch + the five divisions) --- */
+.boot--brief {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  animation: bootFade 0.4s ease both;
+}
+.boot__brief-inner {
+  width: 100%;
+  max-width: 720px;
+}
+.boot__title {
+  margin: 8px 0 0;
+  font-size: clamp(1.9rem, 5vw, 2.75rem);
+  font-weight: 300;
+  line-height: 1.1;
+}
+.boot__lead {
+  margin: 18px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--inverse-ink-muted);
+  max-width: 64ch;
+}
+.boot__lead strong {
+  color: var(--inverse-ink);
+  font-weight: 600;
+}
+.boot__lead em {
+  font-style: italic;
+  color: var(--inverse-ink);
+}
+.boot__divisions {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+  background: #393939; /* hairline gaps between flat cards */
+  border: 1px solid #393939;
+}
+.divcard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: var(--inverse-canvas);
+}
+.divcard__step {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.32px;
+  color: var(--inverse-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.divcard__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.divcard__name {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.16px;
+}
+.divcard:first-child .divcard__name {
+  color: #78a9ff; /* the division you start in, lit in Carbon blue */
+}
+.divcard__blurb {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--inverse-ink-muted);
+}
+.divcard__count {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.divcard__count small {
+  font-size: 10px;
+  letter-spacing: 0.32px;
+  text-transform: uppercase;
+  color: var(--inverse-ink-muted);
+  margin-top: 3px;
+}
+.boot__loop {
+  margin: 22px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--inverse-ink-muted);
+}
+.boot__loop strong {
+  color: var(--inverse-ink);
+  font-weight: 600;
+}
+.boot__actions {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.boot__cta {
+  min-width: 200px;
+}
+.boot__actions-note {
+  font-size: 12px;
+  letter-spacing: 0.16px;
+  color: var(--inverse-ink-muted);
+}
+@keyframes bootFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bootPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot,
+  .boot--splash,
+  .boot--brief,
+  .boot__hint {
+    animation: none;
+  }
+}
+@media (max-width: 672px) {
+  .boot--brief {
+    padding: 24px 16px 40px;
+    align-items: flex-start;
+  }
+  .divcard__blurb {
+    display: none; /* keep the division list to one line each on small screens */
+  }
+  .boot__actions {
+    gap: 10px;
+  }
 }
 
 /* ============ Mobile — bottom sheets, single line HUD (≤672px) ============ */

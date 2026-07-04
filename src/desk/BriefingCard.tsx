@@ -10,15 +10,14 @@ import { PRECEDENT_BY_ID } from "../content/precedents";
 
 export function BriefingCard({
   level,
-  levelNo,
-  totalLevels,
+  division,
   rotationDepartment,
   term,
   onProceed,
 }: {
   level: Level;
-  levelNo: number;
-  totalLevels: number;
+  /** Chaptered position, mirroring the HUD, so the start screen never flashes a raw 1/31. */
+  division: { name: string; docketInDivision: number; divisionSize: number };
   /** When set, this docket opens a new IP division — announce the transfer. */
   rotationDepartment?: string | null;
   term: Terminology;
@@ -27,7 +26,9 @@ export function BriefingCard({
   const rule = PRECEDENT_BY_ID[level.workingPrecedentId];
   return (
     <section className="sheetcard sheetcard--accent" aria-label="Docket briefing">
-      <span className="sheetcard__tag">DOCKET {levelNo} / {totalLevels}</span>
+      <span className="sheetcard__tag">
+        {division.name} Division · Docket {division.docketInDivision} of {division.divisionSize}
+      </span>
       {rotationDepartment && (
         <p className="sheetcard__rotation">
           You are transferred to the <strong>{rotationDepartment}</strong>. New stamps, a new rulebook —
