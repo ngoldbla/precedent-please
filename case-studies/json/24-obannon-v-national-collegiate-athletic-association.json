@@ -1,0 +1,66 @@
+{
+  "id": 24,
+  "slug": "24-obannon-v-national-collegiate-athletic-association",
+  "title": "Athlete Endorsement",
+  "category": "nil_deal",
+  "case": {
+    "name": "O'Bannon v. National Collegiate Athletic Association",
+    "citation": "802 F.3d 1049 (9th Cir. 2015)",
+    "court": "U.S. Court of Appeals for the Ninth Circuit",
+    "year": 2015,
+    "parties": [
+      "Ed O'Bannon",
+      "National Collegiate Athletic Association"
+    ],
+    "outcome": "The Ninth Circuit affirmed in part that NCAA rules prohibiting compensation for athletes' NIL violated the Sherman Act, but reversed the district court's order requiring schools to offer cash payments. The case catalyzed the movement toward NCAA NIL rules adopted in 2021.",
+    "keyHolding": "NCAA rules restricting athlete compensation for name, image, and likeness rights are subject to antitrust scrutiny and cannot be justified solely by the concept of amateurism."
+  },
+  "legalContext": {
+    "doctrines": [
+      "antitrust",
+      "right of publicity",
+      "name image and likeness",
+      "amateurism",
+      "restraint of trade"
+    ],
+    "statutes": [
+      "Sherman Act § 1",
+      "state NIL statutes",
+      "right of publicity laws"
+    ],
+    "relevantPrecedents": [
+      "NCAA v. Alston (S.Ct. 2021)",
+      "NCAA v. Board of Regents (1984)",
+      "Zacchini v. Scripps-Howard Broadcasting (1977)"
+    ],
+    "keyFacts": [
+      "O'Bannon sued after seeing his likeness in EA Sports video games",
+      "NCAA prohibited athletes from receiving NIL compensation",
+      "court found NCAA's amateurism rules were anticompetitive",
+      "decision catalyzed 2021 NIL policy changes"
+    ]
+  },
+  "educationalNote": "In O'Bannon v. NCAA, the Ninth Circuit held that NCAA rules prohibiting compensation to athletes for use of their names, images, and likenesses violated antitrust law. This case paved the way for the NCAA's NIL policy changes in 2021.",
+  "hypotheticalScenario": "A star college basketball player wants to license their Name, Image, and Likeness for your sports equipment brand. The NCAA has historically prohibited such deals, but a landmark ruling now allows athletes to profit from their NIL. You're negotiating the first major NIL endorsement deal in your industry.",
+  "arguments": {
+    "strong": [
+      "antitrust violation by NCAA",
+      "right of publicity for athletes",
+      "commercial value of NIL",
+      "amateurism defense is pretextual",
+      "restraint of trade"
+    ],
+    "weak": [
+      "athletes are just students",
+      "amateurism must be preserved at all costs",
+      "NIL has no commercial value"
+    ]
+  },
+  "tags": [
+    "NIL",
+    "antitrust",
+    "right of publicity",
+    "sports law",
+    "NCAA"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": 7,
+  "slug": "07-tiffany-inc-v-ebay-inc",
+  "title": "Online Counterfeits Battle",
+  "category": "trademark",
+  "case": {
+    "name": "Tiffany Inc. v. eBay Inc.",
+    "citation": "600 F.3d 93 (2d Cir. 2010)",
+    "court": "U.S. Court of Appeals for the Second Circuit",
+    "year": 2010,
+    "parties": [
+      "Tiffany (NJ) Inc.",
+      "eBay Inc."
+    ],
+    "outcome": "The Second Circuit held that eBay was not liable for contributory trademark infringement. Generalized knowledge that counterfeits are sold on the platform is insufficient; specific knowledge of individual infringing listings is required.",
+    "keyHolding": "Online marketplaces need specific knowledge of individual infringing listings, not just general awareness that counterfeiting occurs."
+  },
+  "legalContext": {
+    "doctrines": [
+      "contributory trademark infringement",
+      "Inwood test",
+      "willful blindness",
+      "generalized vs. specific knowledge"
+    ],
+    "statutes": [
+      "15 U.S.C. § 1114 (Lanham Act)",
+      "15 U.S.C. § 1125(a)"
+    ],
+    "relevantPrecedents": [
+      "Inwood Labs v. Ives Labs (1982)",
+      "Louis Vuitton v. Akanoc Solutions (9th Cir. 2011)"
+    ],
+    "keyFacts": [
+      "75% of Tiffany items on eBay were counterfeit",
+      "eBay had VeRO program to remove reported listings",
+      "eBay took action on specific complaints but didn't proactively police"
+    ]
+  },
+  "educationalNote": "Tiffany v. eBay held that online marketplaces are not liable for trademark infringement by third-party sellers if they take appropriate action when notified, even if they know counterfeiting occurs generally.",
+  "hypotheticalScenario": "Your luxury brand's trademark is being used by third-party sellers on a major e-commerce platform to sell counterfeits. You want the platform held liable for facilitating the infringement.",
+  "arguments": {
+    "strong": [
+      "specific knowledge required",
+      "Inwood test",
+      "contributory infringement",
+      "notice and takedown",
+      "willful blindness"
+    ],
+    "weak": [
+      "the platform should check everything",
+      "they know fakes exist so they're guilty",
+      "marketplaces are always liable"
+    ]
+  },
+  "tags": [
+    "trademark",
+    "e-commerce",
+    "contributory infringement",
+    "online marketplace"
+  ]
+}

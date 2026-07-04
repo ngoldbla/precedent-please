@@ -1,0 +1,62 @@
+{
+  "id": 11,
+  "slug": "11-thaler-v-vidal",
+  "title": "Can an AI Be an Inventor?",
+  "category": "ai_data",
+  "case": {
+    "name": "Thaler v. Vidal",
+    "citation": "43 F.4th 1207 (Fed. Cir. 2022)",
+    "court": "U.S. Court of Appeals for the Federal Circuit",
+    "year": 2022,
+    "parties": [
+      "Stephen Thaler",
+      "Katherine Vidal (USPTO Director)"
+    ],
+    "outcome": "The Federal Circuit affirmed that the Patent Act requires inventors to be 'individuals,' meaning natural persons. Stephen Thaler's AI system DABUS could not be listed as an inventor on patent applications, regardless of its role in the inventive process.",
+    "keyHolding": "Under the Patent Act, an 'inventor' must be a natural person; AI systems cannot be named as inventors."
+  },
+  "legalContext": {
+    "doctrines": [
+      "inventorship",
+      "conception",
+      "natural person requirement",
+      "patent eligibility"
+    ],
+    "statutes": [
+      "35 U.S.C. § 100(f) (inventor defined)",
+      "35 U.S.C. § 115 (inventor oath)"
+    ],
+    "relevantPrecedents": [
+      "Beech Aircraft Corp. v. EDO Corp. (Fed. Cir. 1993)",
+      "Pannu v. Iolab Corp. (Fed. Cir. 1998)"
+    ],
+    "keyFacts": [
+      "DABUS AI system autonomously generated two inventions",
+      "Thaler filed patents listing DABUS as sole inventor",
+      "USPTO, EPO, and UKIPO all rejected AI inventorship",
+      "South Africa was the only country to grant the patent"
+    ]
+  },
+  "educationalNote": "Thaler v. Vidal confirmed that under current U.S. patent law, only natural persons can be named as inventors. AI systems cannot hold patent rights regardless of their creative contributions.",
+  "hypotheticalScenario": "You've developed an AI system that autonomously designed a novel product. The patent office rejected your application because you listed the AI as the inventor. You're appealing, arguing the law should evolve.",
+  "arguments": {
+    "strong": [
+      "natural person requirement",
+      "Patent Act defines inventor as individual",
+      "conception requires human mind",
+      "Section 100(f)",
+      "inventor oath requirement"
+    ],
+    "weak": [
+      "AI should have rights",
+      "the AI did all the work",
+      "technology has changed"
+    ]
+  },
+  "tags": [
+    "AI",
+    "patent",
+    "inventorship",
+    "emerging technology"
+  ]
+}

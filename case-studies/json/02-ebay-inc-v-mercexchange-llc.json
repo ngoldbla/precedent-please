@@ -1,0 +1,61 @@
+{
+  "id": 2,
+  "slug": "02-ebay-inc-v-mercexchange-llc",
+  "title": "Patent Injunction Showdown",
+  "category": "patent",
+  "case": {
+    "name": "eBay Inc. v. MercExchange, L.L.C.",
+    "citation": "547 U.S. 388 (2006)",
+    "court": "U.S. Supreme Court",
+    "year": 2006,
+    "parties": [
+      "eBay Inc.",
+      "MercExchange, L.L.C."
+    ],
+    "outcome": "The Supreme Court unanimously held that patent holders are not automatically entitled to permanent injunctions. Instead, courts must apply the traditional four-factor equitable test, considering irreparable harm, adequacy of monetary damages, balance of hardships, and public interest.",
+    "keyHolding": "Patent holders must demonstrate irreparable harm to obtain injunctive relief; automatic injunctions are improper."
+  },
+  "legalContext": {
+    "doctrines": [
+      "permanent injunction",
+      "irreparable harm",
+      "equitable discretion",
+      "patent remedies"
+    ],
+    "statutes": [
+      "35 U.S.C. § 283",
+      "35 U.S.C. § 284"
+    ],
+    "relevantPrecedents": [
+      "Continental Paper Bag Co. v. Eastern Paper Bag Co. (1908)",
+      "Weinberger v. Romero-Barcelo (1982)"
+    ],
+    "keyFacts": [
+      "MercExchange was a non-practicing entity (NPE)",
+      "eBay's Buy It Now feature was found to infringe",
+      "Federal Circuit had applied categorical rule granting injunctions"
+    ]
+  },
+  "educationalNote": "eBay v. MercExchange ended the presumption of automatic injunctions for patent holders. Courts now apply a four-factor equitable test.",
+  "hypotheticalScenario": "You hold a patent on an e-commerce feature but don't manufacture products yourself. A major online retailer infringes your patent and you're seeking a permanent injunction to shut down their feature.",
+  "arguments": {
+    "strong": [
+      "irreparable harm",
+      "four-factor test",
+      "non-practicing entity",
+      "ongoing royalty",
+      "equitable discretion"
+    ],
+    "weak": [
+      "patents always get injunctions",
+      "automatic injunction right",
+      "patent means you can shut anyone down"
+    ]
+  },
+  "tags": [
+    "patent law",
+    "injunction",
+    "NPE",
+    "supreme court"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": 19,
+  "slug": "19-bridgeport-music-v-dimension-films",
+  "title": "Sample Clearance",
+  "category": "music",
+  "case": {
+    "name": "Bridgeport Music v. Dimension Films",
+    "citation": "410 F.3d 792 (6th Cir. 2005)",
+    "court": "U.S. Court of Appeals for the Sixth Circuit",
+    "year": 2005,
+    "parties": [
+      "Bridgeport Music, Inc.",
+      "Dimension Films"
+    ],
+    "outcome": "The Sixth Circuit held that any unauthorized sampling of a sound recording — no matter how small — constitutes infringement. The court rejected the de minimis defense for sound recordings, establishing a bright-line rule: 'Get a license or do not sample.'",
+    "keyHolding": "There is no de minimis exception for sampling sound recordings under 17 U.S.C. § 114(b). Any copying of a sound recording, regardless of how small, requires a license."
+  },
+  "legalContext": {
+    "doctrines": [
+      "de minimis use",
+      "sound recording copyright",
+      "sampling rights",
+      "mechanical licensing",
+      "master recording rights"
+    ],
+    "statutes": [
+      "17 U.S.C. § 114(b)",
+      "17 U.S.C. § 106",
+      "17 U.S.C. § 115 (mechanical license)"
+    ],
+    "relevantPrecedents": [
+      "VMG Salsoul v. Ciccone (9th Cir. 2016)",
+      "Grand Upright v. Warner Bros. (S.D.N.Y. 1991)",
+      "Newton v. Diamond (9th Cir. 2004)"
+    ],
+    "keyFacts": [
+      "N.W.A. sampled a two-second guitar chord from Funkadelic's 'Get Off Your Ass and Jam'",
+      "the sample was lowered in pitch and looped in '100 Miles and Runnin'",
+      "Sixth Circuit created bright-line no-sampling rule",
+      "Ninth Circuit later disagreed, allowing de minimis defense for sound recordings"
+    ]
+  },
+  "educationalNote": "In Bridgeport Music v. Dimension Films, the Sixth Circuit ruled that there is no de minimis defense for sampling sound recordings — 'Get a license or do not sample.' Even a two-second clip requires clearance of the master recording.",
+  "hypotheticalScenario": "A platinum-selling hip-hop artist has sampled a two-second guitar riff from your master recording without clearance. They argue the sample is too small to matter. You've filed suit demanding royalties and writing credit — or an injunction pulling the album.",
+  "arguments": {
+    "strong": [
+      "no de minimis defense for sound recordings",
+      "master recording rights",
+      "mechanical license requirement",
+      "market value of the sample",
+      "composition and recording are separate rights"
+    ],
+    "weak": [
+      "short samples don't count",
+      "sampling is always fair use",
+      "music should be free"
+    ]
+  },
+  "tags": [
+    "music",
+    "sampling",
+    "sound recording",
+    "de minimis",
+    "licensing"
+  ]
+}

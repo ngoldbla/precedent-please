@@ -1,0 +1,65 @@
+{
+  "id": 20,
+  "slug": "20-petrella-v-metro-goldwyn-mayer-inc",
+  "title": "Sync License Opportunity",
+  "category": "music",
+  "case": {
+    "name": "Petrella v. Metro-Goldwyn-Mayer, Inc.",
+    "citation": "572 U.S. 663 (2014)",
+    "court": "U.S. Supreme Court",
+    "year": 2014,
+    "parties": [
+      "Paula Petrella",
+      "Metro-Goldwyn-Mayer, Inc."
+    ],
+    "outcome": "The Supreme Court held 6-3 that laches cannot bar a copyright infringement claim for damages brought within the three-year statute of limitations. Petrella could sue for infringement of the 'Raging Bull' screenplay despite waiting 18 years.",
+    "keyHolding": "Laches is not a defense to a claim for damages under the Copyright Act when the claim is brought within the three-year statute of limitations period."
+  },
+  "legalContext": {
+    "doctrines": [
+      "laches",
+      "statute of limitations",
+      "copyright damages",
+      "continuing infringement",
+      "equitable defenses"
+    ],
+    "statutes": [
+      "17 U.S.C. § 507(b) (3-year statute of limitations)",
+      "17 U.S.C. § 504 (remedies)"
+    ],
+    "relevantPrecedents": [
+      "Chirco v. Crosswinds (6th Cir. 2007)",
+      "Lyons Partnership v. Morris Costumes (4th Cir. 2001)",
+      "SCA Hygiene v. First Quality Baby Products (2017)"
+    ],
+    "keyFacts": [
+      "Petrella's father co-wrote the screenplay for Raging Bull",
+      "she waited 18 years before suing MGM",
+      "MGM argued laches should bar the entire claim",
+      "Supreme Court limited laches to equitable relief, not damages"
+    ]
+  },
+  "educationalNote": "In Petrella v. MGM, the Supreme Court held that the defense of laches cannot bar a copyright infringement claim brought within the statute of limitations. A copyright holder can strategically wait before suing without losing their right to damages.",
+  "hypotheticalScenario": "A major film studio wants to use your classic song in their summer blockbuster. However, you've been aware of unauthorized uses of your music in their past films for years and never acted. They argue your delay in enforcing your rights bars your current licensing demands.",
+  "arguments": {
+    "strong": [
+      "statute of limitations not expired",
+      "laches cannot bar damages",
+      "continuing infringement theory",
+      "separate accrual for each infringing act",
+      "copyright registration"
+    ],
+    "weak": [
+      "waiting too long means you lose all rights",
+      "they already used it so it's too late",
+      "fairness requires laches"
+    ]
+  },
+  "tags": [
+    "copyright",
+    "laches",
+    "statute of limitations",
+    "music licensing",
+    "film"
+  ]
+}
