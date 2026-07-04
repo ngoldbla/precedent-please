@@ -1,0 +1,65 @@
+{
+  "id": 26,
+  "slug": "26-halo-electronics-inc-v-pulse-electronics-inc",
+  "title": "Court Victory",
+  "category": "legal",
+  "case": {
+    "name": "Halo Electronics, Inc. v. Pulse Electronics, Inc.",
+    "citation": "579 U.S. 93 (2016)",
+    "court": "U.S. Supreme Court",
+    "year": 2016,
+    "parties": [
+      "Halo Electronics, Inc.",
+      "Pulse Electronics, Inc."
+    ],
+    "outcome": "The Supreme Court unanimously rejected the Federal Circuit's rigid two-part test for enhanced damages, holding that district courts have broad discretion under 35 U.S.C. § 284 to award treble damages in egregious cases of patent infringement.",
+    "keyHolding": "Enhanced patent damages under § 284 are within the district court's discretion and do not require proof of 'objective recklessness.' The standard should be flexible, targeting egregious infringement behavior."
+  },
+  "legalContext": {
+    "doctrines": [
+      "enhanced damages",
+      "willful infringement",
+      "discretionary remedies",
+      "egregiousness standard",
+      "treble damages"
+    ],
+    "statutes": [
+      "35 U.S.C. § 284 (damages)",
+      "35 U.S.C. § 285 (attorney's fees)"
+    ],
+    "relevantPrecedents": [
+      "In re Seagate Technology (Fed. Cir. 2007)",
+      "Octane Fitness v. ICON Health (2014)",
+      "Read v. Portec (Fed. Cir. 1992)"
+    ],
+    "keyFacts": [
+      "Pulse continued infringing after learning of Halo's patents",
+      "Federal Circuit had required objective recklessness standard",
+      "Supreme Court found the standard too rigid and limiting",
+      "enhanced damages should target egregious behavior, not all willful infringement"
+    ]
+  },
+  "educationalNote": "In Halo Electronics v. Pulse Electronics, the Supreme Court lowered the bar for enhanced patent damages, giving district courts more discretion to award treble damages for egregious infringement without requiring the rigid 'objective recklessness' test.",
+  "hypotheticalScenario": "You've won your patent infringement case, and the jury found the infringement was willful. You're now arguing for enhanced (treble) damages. The old standard required 'objective recklessness,' but a recent Supreme Court ruling gives courts more discretion. You want maximum damages for the deliberate copying.",
+  "arguments": {
+    "strong": [
+      "willful infringement proven",
+      "egregious copying behavior",
+      "district court discretion",
+      "continued infringement after notice",
+      "deterrence purpose of enhanced damages"
+    ],
+    "weak": [
+      "all infringement deserves treble damages",
+      "punish them as much as possible",
+      "enhanced damages are automatic"
+    ]
+  },
+  "tags": [
+    "patent",
+    "enhanced damages",
+    "willful infringement",
+    "Supreme Court",
+    "remedies"
+  ]
+}

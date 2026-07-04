@@ -1,0 +1,65 @@
+{
+  "id": 31,
+  "slug": "31-cambridge-university-press-v-patton-georgia-state",
+  "title": "Educational Use Claim",
+  "category": "fair_use",
+  "case": {
+    "name": "Cambridge University Press v. Patton (Georgia State)",
+    "citation": "769 F.3d 1232 (11th Cir. 2014)",
+    "court": "U.S. Court of Appeals for the Eleventh Circuit",
+    "year": 2014,
+    "parties": [
+      "Cambridge University Press",
+      "Mark P. Becker (Georgia State University)"
+    ],
+    "outcome": "The Eleventh Circuit vacated the district court's ruling that found most uses were fair, holding that the lower court erred by giving each fair use factor equal weight and by applying a mechanical 10% threshold. The case was remanded for a more nuanced factor-by-factor analysis.",
+    "keyHolding": "Educational fair use requires individualized analysis of each excerpt; courts cannot apply mechanical percentage thresholds. The fourth factor (market effect) deserves significant weight when licensing markets exist."
+  },
+  "legalContext": {
+    "doctrines": [
+      "fair use in education",
+      "coursepack copying",
+      "market effect analysis",
+      "classroom guidelines",
+      "institutional fair use"
+    ],
+    "statutes": [
+      "17 U.S.C. § 107 (fair use)",
+      "Agreement on Guidelines for Classroom Copying (1976)"
+    ],
+    "relevantPrecedents": [
+      "Basic Books v. Kinko's (S.D.N.Y. 1991)",
+      "Michigan Document Services (6th Cir. 1996)",
+      "Authors Guild v. HathiTrust (2d Cir. 2014)"
+    ],
+    "keyFacts": [
+      "GSU uploaded textbook chapters to electronic reserves for student access",
+      "district court applied 10% or one chapter threshold",
+      "publishers showed licensing mechanisms existed (CCC)",
+      "Eleventh Circuit rejected mechanical fair use formulas"
+    ]
+  },
+  "educationalNote": "In Cambridge University Press v. Patton, the Eleventh Circuit held that the district court's mechanical fair use analysis was flawed — each instance of copying must be evaluated individually under all four fair use factors. Nonprofit educational use does not automatically qualify as fair use.",
+  "hypotheticalScenario": "A major university has been systematically uploading chapters from your academic textbooks to their electronic course reserves system, making them available to thousands of students without paying licensing fees. They claim nonprofit educational fair use. You and other publishers are suing for infringement.",
+  "arguments": {
+    "strong": [
+      "licensing market exists through CCC",
+      "market effect on textbook sales",
+      "systematic institutional copying",
+      "fourth factor weighs heavily",
+      "not transformative use"
+    ],
+    "weak": [
+      "education is always fair use",
+      "nonprofits can copy anything",
+      "textbooks should be free"
+    ]
+  },
+  "tags": [
+    "copyright",
+    "fair use",
+    "education",
+    "coursepacks",
+    "academic publishing"
+  ]
+}

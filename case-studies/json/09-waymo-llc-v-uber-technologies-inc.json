@@ -1,0 +1,63 @@
+{
+  "id": 9,
+  "slug": "09-waymo-llc-v-uber-technologies-inc",
+  "title": "Self-Driving Tech Theft",
+  "category": "trade_secret",
+  "case": {
+    "name": "Waymo LLC v. Uber Technologies, Inc.",
+    "citation": "No. C 17-00939 (N.D. Cal. 2018)",
+    "court": "U.S. District Court, Northern District of California",
+    "year": 2018,
+    "parties": [
+      "Waymo LLC (Alphabet/Google)",
+      "Uber Technologies, Inc."
+    ],
+    "outcome": "The case settled during trial for approximately $245 million in Uber equity (about 0.34% of Uber). Evidence showed that Anthony Levandowski downloaded 14,000 files from Google before founding Otto, which Uber acquired. Levandowski was later criminally charged.",
+    "keyHolding": "Trade secret cases involving departing employees require forensic evidence and swift action; criminal liability may apply under the Economic Espionage Act."
+  },
+  "legalContext": {
+    "doctrines": [
+      "trade secret misappropriation",
+      "inevitable disclosure",
+      "preliminary injunction",
+      "evidence preservation"
+    ],
+    "statutes": [
+      "Defend Trade Secrets Act (18 U.S.C. § 1836)",
+      "Economic Espionage Act (18 U.S.C. § 1832)",
+      "California UTSA"
+    ],
+    "relevantPrecedents": [
+      "PepsiCo v. Redmond (7th Cir. 1995)",
+      "E.I. du Pont v. Christopher (5th Cir. 1970)"
+    ],
+    "keyFacts": [
+      "Levandowski downloaded 14,000 confidential files",
+      "Uber acquired Levandowski's startup Otto for $680M",
+      "case settled for $245M in Uber equity during trial",
+      "Levandowski later convicted under federal criminal trade secret law"
+    ]
+  },
+  "educationalNote": "Waymo v. Uber demonstrated the importance of forensic evidence in trade secret cases. The case settled for $245M in equity after a single day of trial testimony revealed damning evidence.",
+  "hypotheticalScenario": "A former engineer at your autonomous vehicle company downloaded thousands of confidential files before leaving to join a rival startup. You must seek an emergency injunction before the secrets are used.",
+  "arguments": {
+    "strong": [
+      "Defend Trade Secrets Act",
+      "evidence of downloading",
+      "preliminary injunction",
+      "inevitable disclosure",
+      "forensic evidence"
+    ],
+    "weak": [
+      "employees can take what they learned",
+      "knowledge belongs to the person",
+      "non-competes are unenforceable"
+    ]
+  },
+  "tags": [
+    "trade secret",
+    "employee theft",
+    "autonomous vehicles",
+    "settlement"
+  ]
+}

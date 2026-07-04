@@ -1,0 +1,62 @@
+{
+  "id": 10,
+  "slug": "10-ei-du-pont-de-nemours-v-kolon-industries",
+  "title": "Industrial Formula Espionage",
+  "category": "trade_secret",
+  "case": {
+    "name": "E.I. du Pont de Nemours v. Kolon Industries",
+    "citation": "637 F.3d 435 (4th Cir. 2011)",
+    "court": "U.S. Court of Appeals for the Fourth Circuit",
+    "year": 2011,
+    "parties": [
+      "E.I. du Pont de Nemours and Company",
+      "Kolon Industries, Inc."
+    ],
+    "outcome": "A jury awarded DuPont $919.9 million in damages for Kolon's misappropriation of Kevlar para-aramid fiber trade secrets. Kolon recruited former DuPont employees and consultants to obtain confidential manufacturing processes.",
+    "keyHolding": "Systematic recruitment of competitors' employees to obtain trade secrets constitutes misappropriation; damages can include both lost profits and unjust enrichment."
+  },
+  "legalContext": {
+    "doctrines": [
+      "trade secret misappropriation",
+      "reasonable measures to protect secrecy",
+      "unjust enrichment",
+      "lost profits"
+    ],
+    "statutes": [
+      "Virginia Uniform Trade Secrets Act",
+      "Defend Trade Secrets Act (18 U.S.C. § 1836)"
+    ],
+    "relevantPrecedents": [
+      "Waymo v. Uber (N.D. Cal. 2018)",
+      "E.I. du Pont v. Christopher (5th Cir. 1970)"
+    ],
+    "keyFacts": [
+      "Kolon recruited DuPont employees and consultants",
+      "stolen secrets related to Kevlar manufacturing",
+      "$920M jury verdict",
+      "Kolon also faced criminal charges"
+    ]
+  },
+  "educationalNote": "DuPont v. Kolon Industries resulted in a $920M verdict for trade secret theft of Kevlar manufacturing secrets, demonstrating that courts take international trade secret theft extremely seriously.",
+  "hypotheticalScenario": "A foreign competitor has obtained your proprietary manufacturing formula for high-performance materials through a former consultant. The stolen secrets could devastate your market position if used commercially.",
+  "arguments": {
+    "strong": [
+      "reasonable measures to protect",
+      "systematic recruitment scheme",
+      "unjust enrichment",
+      "lost profits",
+      "duty of confidentiality"
+    ],
+    "weak": [
+      "hiring competitors' employees is normal",
+      "the information was publicly available",
+      "reverse engineering is legal"
+    ]
+  },
+  "tags": [
+    "trade secret",
+    "international theft",
+    "manufacturing",
+    "damages"
+  ]
+}

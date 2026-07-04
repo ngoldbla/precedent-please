@@ -1,0 +1,65 @@
+{
+  "id": 35,
+  "slug": "35-namco-loading-screen-patent",
+  "title": "Game Mechanics Patent",
+  "category": "games",
+  "case": {
+    "name": "Namco Loading Screen Patent",
+    "citation": "U.S. Patent No. 5,718,632 (expired Nov. 27, 2015)",
+    "court": "U.S. Patent and Trademark Office",
+    "year": 2015,
+    "parties": [
+      "Namco Ltd.",
+      "Game industry"
+    ],
+    "outcome": "The patent was never significantly challenged in litigation but had a chilling effect on game development for 20 years. No other company could include playable mini-games during loading screens. When the patent expired in 2015, the industry celebrated and several games immediately adopted the mechanic.",
+    "keyHolding": "Game mechanics are patentable subject matter when they involve specific technical implementations. Broad mechanic patents can create industry-wide monopolies on gameplay features."
+  },
+  "legalContext": {
+    "doctrines": [
+      "software patents",
+      "game mechanics patentability",
+      "patent term",
+      "patent trolling",
+      "chilling effect"
+    ],
+    "statutes": [
+      "35 U.S.C. § 101 (patentable subject matter)",
+      "35 U.S.C. § 154 (patent term)"
+    ],
+    "relevantPrecedents": [
+      "Alice Corp. v. CLS Bank (2014)",
+      "Bilski v. Kappos (2010)",
+      "In re Bilski (Fed. Cir. 2008)"
+    ],
+    "keyFacts": [
+      "Patent covered auxiliary games playable during loading screens",
+      "filed in 1995, granted in 1998, expired in 2015",
+      "broadly prevented loading screen mini-games across the entire industry",
+      "no major litigation — the chilling effect alone prevented copying"
+    ]
+  },
+  "educationalNote": "Namco's famous loading screen mini-game patent (U.S. Patent 5,718,632) prevented any other game company from including playable mini-games during loading screens for nearly 20 years. When it expired in 2015, it became a cautionary tale about how broad game mechanic patents can stifle innovation.",
+  "hypotheticalScenario": "You hold a patent on an innovative loading screen mini-game mechanic that lets players interact with a simple game during load times. The patent is about to expire after 20 years, and competitors are lining up to use the mechanic. You're negotiating final licensing deals before the patent enters the public domain.",
+  "arguments": {
+    "strong": [
+      "valid patent with specific claims",
+      "technical implementation details",
+      "licensing before expiration",
+      "claim construction supports broad coverage",
+      "industry recognition of patent scope"
+    ],
+    "weak": [
+      "game mechanics shouldn't be patentable",
+      "loading screens are obvious",
+      "patents on games are always bad"
+    ]
+  },
+  "tags": [
+    "patent",
+    "games",
+    "software patent",
+    "game mechanics",
+    "loading screen"
+  ]
+}

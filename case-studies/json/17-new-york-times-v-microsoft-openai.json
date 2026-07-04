@@ -1,0 +1,67 @@
+{
+  "id": 17,
+  "slug": "17-new-york-times-v-microsoft-openai",
+  "title": "AI Model Trained on Your Data",
+  "category": "ai_data",
+  "case": {
+    "name": "New York Times v. Microsoft/OpenAI",
+    "citation": "No. 1:23-cv-11195 (S.D.N.Y. 2023)",
+    "court": "U.S. District Court, Southern District of New York",
+    "year": 2023,
+    "parties": [
+      "The New York Times Company",
+      "Microsoft Corporation",
+      "OpenAI Inc."
+    ],
+    "outcome": "As of 2024, the case is ongoing. The court denied OpenAI's motion to dismiss key claims, allowing the Times's copyright infringement and unfair competition claims to proceed. The case is considered the most significant AI copyright lawsuit to date.",
+    "keyHolding": "Pending — the court is evaluating whether training LLMs on copyrighted journalism at scale constitutes fair use or market-substituting infringement."
+  },
+  "legalContext": {
+    "doctrines": [
+      "fair use",
+      "market substitution",
+      "verbatim reproduction",
+      "transformative use",
+      "mass infringement"
+    ],
+    "statutes": [
+      "17 U.S.C. § 107 (fair use)",
+      "17 U.S.C. § 106 (exclusive rights)",
+      "Lanham Act § 43(a)"
+    ],
+    "relevantPrecedents": [
+      "Authors Guild v. Google (2d Cir. 2015)",
+      "Andy Warhol Foundation v. Goldsmith (2023)",
+      "Thomson Reuters v. Ross Intelligence (2023)"
+    ],
+    "keyFacts": [
+      "ChatGPT could reproduce NYT articles nearly word-for-word",
+      "NYT demonstrated specific verbatim outputs matching their articles",
+      "OpenAI argued training was transformative fair use",
+      "NYT claimed direct market substitution for its subscription product"
+    ]
+  },
+  "educationalNote": "In NY Times v. Microsoft/OpenAI, the Times alleged that ChatGPT could reproduce articles nearly verbatim, creating a direct market substitute. The case is testing whether massive-scale AI training on copyrighted journalism constitutes fair use or infringement.",
+  "hypotheticalScenario": "A major AI company has trained their large language model on millions of your copyrighted news articles without permission. Their chatbot can reproduce your reporting nearly verbatim, directly competing with your subscription service. They claim fair use; you're suing for billions.",
+  "arguments": {
+    "strong": [
+      "verbatim reproduction",
+      "market substitution for subscriptions",
+      "no opt-out mechanism provided",
+      "commercial purpose of training",
+      "scale of copying"
+    ],
+    "weak": [
+      "AI is always fair use",
+      "news is just facts",
+      "technology always wins over copyright"
+    ]
+  },
+  "tags": [
+    "AI",
+    "copyright",
+    "fair use",
+    "journalism",
+    "LLM training"
+  ]
+}

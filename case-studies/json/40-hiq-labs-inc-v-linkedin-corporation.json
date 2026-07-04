@@ -1,0 +1,66 @@
+{
+  "id": 40,
+  "slug": "40-hiq-labs-inc-v-linkedin-corporation",
+  "title": "Data Scraping Lawsuit",
+  "category": "data_analytics",
+  "case": {
+    "name": "hiQ Labs, Inc. v. LinkedIn Corporation",
+    "citation": "31 F.4th 1180 (9th Cir. 2022)",
+    "court": "U.S. Court of Appeals for the Ninth Circuit",
+    "year": 2022,
+    "parties": [
+      "hiQ Labs, Inc.",
+      "LinkedIn Corporation"
+    ],
+    "outcome": "The Ninth Circuit affirmed the preliminary injunction requiring LinkedIn to allow hiQ's scraping, holding that the CFAA's 'without authorization' provision likely does not apply to publicly available data. LinkedIn could not use the CFAA to prevent scraping of public profiles.",
+    "keyHolding": "Scraping publicly accessible data does not constitute access 'without authorization' under the Computer Fraud and Abuse Act, even when it violates the website's terms of service."
+  },
+  "legalContext": {
+    "doctrines": [
+      "CFAA authorization",
+      "trespass to chattels",
+      "tortious interference",
+      "terms of service enforcement",
+      "data scraping legality"
+    ],
+    "statutes": [
+      "Computer Fraud and Abuse Act (18 U.S.C. § 1030)",
+      "Cal. Penal Code § 502",
+      "Stored Communications Act"
+    ],
+    "relevantPrecedents": [
+      "Van Buren v. United States (2021)",
+      "Sandvig v. Barr (D.D.C. 2020)",
+      "Craigs Inc. v. 3taps (N.D. Cal. 2013)"
+    ],
+    "keyFacts": [
+      "hiQ scraped publicly available LinkedIn profiles for workforce analytics",
+      "LinkedIn sent cease-and-desist and blocked hiQ's access",
+      "Ninth Circuit found CFAA likely doesn't cover public data scraping",
+      "case went to Supreme Court and back, with Ninth Circuit reaffirming"
+    ]
+  },
+  "educationalNote": "In hiQ Labs v. LinkedIn, the Ninth Circuit held that scraping publicly available data likely does not violate the Computer Fraud and Abuse Act. The case reshaped the legal landscape for web scraping, data access, and the limits of platform control over public information.",
+  "hypotheticalScenario": "A data analytics startup has been systematically scraping your professional networking platform's publicly available member profiles to build a competing workforce analytics product. You've sent cease-and-desist letters and blocked their IP addresses, but they keep finding ways around your technical barriers. You're seeking an injunction under the CFAA.",
+  "arguments": {
+    "strong": [
+      "publicly available data not 'without authorization'",
+      "CFAA does not cover public websites",
+      "terms of service are not authorization gates",
+      "anti-competitive blocking of data access",
+      "Van Buren narrowed CFAA scope"
+    ],
+    "weak": [
+      "all scraping is hacking",
+      "website owners control all access",
+      "terms of service are always legally binding"
+    ]
+  },
+  "tags": [
+    "data scraping",
+    "CFAA",
+    "web scraping",
+    "public data",
+    "platform control"
+  ]
+}
