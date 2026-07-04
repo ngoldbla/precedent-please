@@ -1,12 +1,11 @@
 /**
- * Level briefing (DESIGN.md §4, §8). The docket opens and the working rule for
- * this level is assigned — provisional doctrine the player will drill and then
- * decide at the boss. Its real case name stays hidden until canonization.
+ * Level briefing (DESIGN.md §4, §8) — restyled as a Carbon bottom-sheet over the
+ * stage. The docket opens and the working rule is assigned; its real case name stays
+ * hidden until canonization. Copy and logic are unchanged from the original card.
  */
 
 import type { Terminology } from "../engine/factors";
 import type { Level } from "../engine/types";
-import { Frame } from "./Frame";
 import { PRECEDENT_BY_ID } from "../content/precedents";
 
 export function BriefingCard({
@@ -24,21 +23,22 @@ export function BriefingCard({
 }) {
   const rule = PRECEDENT_BY_ID[level.workingPrecedentId];
   return (
-    <div className="overlay">
-      <Frame art="slip-opinion" className="slip" as="section" label="Docket briefing">
-        <div className="slip__stamp">DOCKET {levelNo} / {totalLevels}</div>
-        <p className="slip__lede">
-          A working rule is in effect for today&apos;s docket. Master it across the cases on your
-          desk — then the Bureau will send up the landmark case that settles it.
-        </p>
-        <article className="slip__rule">
-          <h3 className="slip__ruletitle">{rule.title}</h3>
-          <p className="slip__ruletext">{term === "authentic" ? rule.authenticText : rule.plainText}</p>
-        </article>
-        <button type="button" className="btn btn--primary" onClick={onProceed}>
+    <section className="sheetcard sheetcard--accent" aria-label="Docket briefing">
+      <span className="sheetcard__tag">DOCKET {levelNo} / {totalLevels}</span>
+      <h3>{level.title}</h3>
+      <p>
+        A working rule is in effect for today&apos;s docket. Master it across the cases on your desk —
+        then the Bureau will send up the landmark case that settles it.
+      </p>
+      <div className="sheetcard__rule">
+        <h4>{rule.title}</h4>
+        <p className="ruletext">{term === "authentic" ? rule.authenticText : rule.plainText}</p>
+      </div>
+      <div className="sheetcard__actions">
+        <button type="button" className="btn btn--primary" onClick={onProceed} autoFocus>
           Open the docket
         </button>
-      </Frame>
-    </div>
+      </div>
+    </section>
   );
 }

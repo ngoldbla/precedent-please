@@ -1,16 +1,15 @@
 /**
- * Canonization + the real-case reveal (DESIGN.md §4, §5.4, §5.5). Beating the boss
- * makes the working rule PERMANENT law — its real case name and quote are stamped
- * on for the first time — and then the Obra-Dinn-style reveal of what really
- * happened. If the new precedent narrows an earlier one, that is called out.
+ * Canonization + the real-case reveal (DESIGN.md §4, §5.4, §5.5) — a Carbon
+ * bottom-sheet. Beating the boss makes the working rule PERMANENT law (its real case
+ * name + quote stamped on for the first time), keeps the "narrows earlier law" call-
+ * out, and delivers the Obra-Dinn-style "what really happened" reveal — the payoff.
  */
 
 import type { Level, Ruling } from "../engine/types";
 import type { Verdict } from "../engine/evaluate";
-import { Frame } from "./Frame";
 import { PRECEDENT_BY_ID } from "../content/precedents";
 
-const PRETTY: Record<Ruling, string> = { INFRINGES: "INFRINGES", FAIR_USE: "FAIR USE", DISMISS: "DISMISS" };
+const PRETTY: Record<Ruling, string> = { INFRINGES: "Infringes", FAIR_USE: "Fair use", DISMISS: "Dismiss" };
 
 export function CanonizeCard({
   level,
@@ -28,40 +27,39 @@ export function CanonizeCard({
   const boss = level.boss;
 
   return (
-    <div className="overlay">
-      <Frame art="epilogue-bg" className="epilogue epilogue--correct" as="section" label="Precedent canonized">
-        <div className="epilogue__verdict epilogue__verdict--correct">PRECEDENT SET</div>
+    <section className="sheetcard sheetcard--accent" aria-label="Precedent canonized">
+      <span className="sheetcard__tag">PRECEDENT SET</span>
+      <p className="ruletext">
+        You stamped <strong>{PRETTY[result.stamp]}</strong> — and it holds. The working rule is now
+        permanent law.
+      </p>
 
-        <p className="epilogue__line">
-          You stamped <strong>{PRETTY[result.stamp]}</strong> — and it holds. The working rule is now
-          permanent law.
+      <div className="canon">
+        <span className="canon__was">{p.title}</span>
+        <span className="canon__arrow">is now</span>
+        <strong className="canon__real">{p.realCase}</strong>
+      </div>
+      {p.realQuote && <blockquote>{p.realQuote}</blockquote>}
+      {narrowed.length > 0 && (
+        <p className="canon__narrows">
+          This narrows earlier law: <strong>{narrowed.join(", ")}</strong>. Some cases will resolve
+          differently from here on.
         </p>
+      )}
 
-        <div className="canon">
-          <span className="canon__was">{p.title}</span>
-          <span className="canon__arrow">is now</span>
-          <strong className="canon__real">{p.realCase}</strong>
+      {boss.epilogue && (
+        <div className="reveal">
+          <span className="reveal__tag">What really happened</span>
+          <h4>{boss.epilogue.realCase}</h4>
+          <p>{boss.epilogue.text}</p>
         </div>
-        {p.realQuote && <blockquote className="slip__quote">{p.realQuote}</blockquote>}
-        {narrowed.length > 0 && (
-          <p className="canon__narrows">
-            This narrows earlier law: <strong>{narrowed.join(", ")}</strong>. Some cases will resolve
-            differently from here on.
-          </p>
-        )}
+      )}
 
-        {boss.epilogue && (
-          <div className="epilogue__reveal">
-            <span className="epilogue__revealtag">What really happened</span>
-            <h3 className="epilogue__realcase">{boss.epilogue.realCase}</h3>
-            <p className="epilogue__realtext">{boss.epilogue.text}</p>
-          </div>
-        )}
-
-        <button type="button" className="btn btn--primary" onClick={onProceed}>
+      <div className="sheetcard__actions">
+        <button type="button" className="btn btn--primary" onClick={onProceed} autoFocus>
           {isLast ? "Close the docket" : "Next docket"}
         </button>
-      </Frame>
-    </div>
+      </div>
+    </section>
   );
 }

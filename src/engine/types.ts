@@ -185,6 +185,15 @@ export interface Case {
   /** Ordered flips; the last one whose precedent is active wins (see `Flip`). */
   flips?: Flip[];
 
+  /**
+   * The fair-use factor chips that actually decide this case, by their `chipsFor`
+   * key (e.g. "purpose.transformative"). On a merits case these are surfaced with a
+   * "decides this" marker and the rest are muted (DESIGN.md §3; README P1 "chips are
+   * shown even when they don't decide"). Optional — an unauthored case renders all
+   * factor chips plainly.
+   */
+  decisiveFactorKeys?: string[];
+
   /** AI-era case: no fixed answer — graded on internal consistency (DESIGN.md §6). */
   isOpen?: boolean;
 
