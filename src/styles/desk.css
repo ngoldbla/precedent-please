@@ -799,6 +799,155 @@ body {
   opacity: 0.8;
 }
 
+/* ----- rulebook sections (permanent vs working) ----------------------------- */
+
+.rulebook__section + .rulebook__section {
+  margin-top: 12px;
+  border-top: 1px solid #cbb888;
+  padding-top: 8px;
+}
+.rulebook__label {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--ink-soft);
+  margin: 0 0 6px;
+}
+.rule--working {
+  border-left-color: var(--gold);
+  background: rgba(154, 123, 50, 0.14);
+  border-radius: 2px;
+  padding: 4px 0 4px 9px;
+}
+
+/* ----- boss desk ------------------------------------------------------------ */
+
+.dossier--boss {
+  box-shadow: 0 10px 30px var(--shadow), inset 0 0 0 3px var(--seal), inset 0 0 0 9px rgba(255, 255, 255, 0.14);
+}
+.dossier__bossbanner {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  letter-spacing: 3px;
+  font-size: 12px;
+  text-align: center;
+  color: #f6e7e7;
+  background: var(--seal);
+  margin: -6px -6px 12px;
+  padding: 6px;
+  border-radius: 2px;
+}
+
+/* ----- result flash (compact drill feedback) -------------------------------- */
+
+.overlay--flash {
+  background: rgba(20, 15, 10, 0.55);
+}
+.flash {
+  background: #f2e8d2;
+  border: 1px solid var(--paper-edge);
+  border-radius: 4px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  padding: 20px 24px;
+  max-width: 440px;
+  text-align: center;
+  animation: drop 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.flash--reversed {
+  border-top: 5px solid var(--bad);
+}
+.flash--correct {
+  border-top: 5px solid var(--good);
+}
+.flash__verdict {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  letter-spacing: 3px;
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+.flash__verdict--correct {
+  color: var(--good);
+}
+.flash__verdict--reversed {
+  color: var(--bad);
+}
+.flash__line {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+.flash__reason {
+  font-size: 13px;
+  background: rgba(0, 0, 0, 0.05);
+  border-left: 3px solid var(--ink-soft);
+  padding: 7px 9px;
+  margin: 0 0 10px;
+  text-align: left;
+}
+.flash__strikes {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--bad);
+  margin: 0 0 10px;
+}
+
+/* ----- boss intro / collapse stamps ----------------------------------------- */
+
+.slip--boss {
+  border-top-color: var(--seal);
+}
+.slip__stamp--boss {
+  color: var(--seal);
+  border-color: var(--seal);
+}
+.slip__stamp--bad {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+.slip--collapsed {
+  border-top-color: var(--bad);
+}
+
+/* ----- canonization reveal -------------------------------------------------- */
+
+.canon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  margin: 6px 0 8px;
+}
+.canon__was {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--ink-soft);
+}
+.canon__arrow {
+  font-size: 11px;
+  font-style: italic;
+  opacity: 0.7;
+}
+.canon__real {
+  font-size: 19px;
+  font-style: italic;
+  color: var(--seal);
+}
+.canon__narrows {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--seal);
+  text-align: center;
+  margin: 8px 0 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.001ms !important;

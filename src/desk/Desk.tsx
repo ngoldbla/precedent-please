@@ -17,9 +17,15 @@ import { PRECEDENT_BY_ID } from "../content/precedents";
 export function Desk({ c, term }: { c: Case; term: Terminology }) {
   const cited = c.claim.citedPrecedentId ? PRECEDENT_BY_ID[c.claim.citedPrecedentId] : undefined;
   return (
-    <Frame art="dossier-open" className="dossier" as="section" label={`Case file: ${c.caption}`}>
+    <Frame
+      art="dossier-open"
+      className={`dossier${c.isBoss ? " dossier--boss" : ""}`}
+      as="section"
+      label={`Case file: ${c.caption}`}
+    >
+      {c.isBoss && <div className="dossier__bossbanner">LANDMARK CASE · THE HIGH BENCH</div>}
       <header className="dossier__head">
-        <span className="dossier__no">{c.id}</span>
+        <span className="dossier__no">{c.isBoss ? "BOSS" : c.id}</span>
         <h1 className="dossier__caption">{c.caption}</h1>
         <span className="dossier__year">filed {c.year}</span>
       </header>

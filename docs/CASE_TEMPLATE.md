@@ -1,252 +1,203 @@
-# Case Template — how to author a case for *Precedent, Please*
+# Case Template — how to author content for *Precedent, Please*
 
-This is the authoring kit for the deterministic docket. It describes, in plain
+This is the authoring kit for the deterministic campaign. It describes, in plain
 prose, the exact data the engine grades — the shapes live in
-[`src/engine/types.ts`](../src/engine/types.ts), the first-era docket that follows
-this template lives in [`src/content/cases.ts`](../src/content/cases.ts), and the
-Rulebook it draws on lives in [`src/content/precedents.ts`](../src/content/precedents.ts).
+[`src/engine/types.ts`](../src/engine/types.ts), the six-level campaign lives in
+[`src/content/levels.ts`](../src/content/levels.ts), and the Rulebook lives in
+[`src/content/precedents.ts`](../src/content/precedents.ts).
 
-You do **not** need to touch code to author a case — you write one typed object.
-A handful of unit tests ([`src/engine/evaluate.test.ts`](../src/engine/evaluate.test.ts))
-check every authored case for internal consistency, so a broken case fails CI
-rather than shipping.
+You do **not** need to touch engine code to author content. The unit tests
+([`src/engine/evaluate.test.ts`](../src/engine/evaluate.test.ts)) check every
+authored case for internal consistency, so a broken case fails CI rather than
+shipping.
+
+---
+
+## The gameplay loop you're authoring for (DESIGN.md §4, §8)
+
+The campaign is a ladder of **levels**, each one doctrine:
+
+1. **Briefing** — the level's *working rule* (provisional) is put in the Rulebook.
+2. **Drill** — the player scrutinizes the level's **synopses** against the rulebook
+   and stamps. Passing **all** synopses = mastery; **3 strikes collapses** the
+   docket and they re-drill.
+3. **Boss** — the real landmark case. Harder, with a twist. Deciding it correctly…
+4. **Canonizes** the working rule into **permanent law**, which carries into every
+   later level and may **narrow/overrule** an earlier rule.
+
+So you author two kinds of `Case` — **synopses** (the drill) and one **boss** — and
+wrap them in a `Level`.
 
 ---
 
 ## The one rule that governs everything (DESIGN.md §3)
 
 > **Every correct ruling must be derivable from the on-desk evidence + the
-> currently-unlocked Rulebook — never from outside knowledge of law.**
+> currently-active Rulebook — never from outside knowledge of law.**
 
-Recognizing the real case is always a *bonus reveal in the epilogue*, never a
-requirement to win. Your dispute is a clean, **invented** case with legible facts.
-If a playtester who has never heard of *Feist* cannot reach the right stamp from
-the chips + the rules, the case is broken — fix the facts, not the player.
+The active Rulebook during a level = the **permanent** rules + that level's
+**working rule**. Your synopses must be winnable from those alone. Recognizing the
+real case is a bonus reveal at the boss, never a win requirement.
 
-Two corollaries:
-
-- **Author the analogue, not the real case.** "Yellowvane Directory v. QuickList,"
-  not "Feist v. Rural." The real case is named only in `epilogue.realCase`.
-- **The chips must decide it.** For a FAIR USE / INFRINGES case, the four-factor
-  chips should point clearly at the answer once the controlling rule is in force.
+- **Author the analogue, not the real case** for synopses (invented parties).
+- **The boss** may use real/recognizable parties and facts (the "I know this one!"
+  jolt) — its `epilogue` names the real case.
 
 ---
 
-## The three stamps (DESIGN.md §1)
+## The three stamps
 
-| Stamp | When it's correct |
+| Stamp | When correct |
 |---|---|
-| **INFRINGES** | Protected expression was copied and no defense holds. |
-| **FAIR USE** | Copying happened, but a defense controls (transformative / parody / factual / private). |
-| **DISMISS** | No valid claim *at all* — not copyrightable, public domain, plaintiff doesn't own it, accused predates the original, forged registration, or wrong body of law. |
-
-A **DISMISS** almost always comes from a *threshold* discrepancy (see below) that
-ends the case before the four factors ever matter — the copyright analogue of an
-expired passport or a forged seal.
+| **INFRINGES** | Protected expression copied, no defense holds. |
+| **FAIR_USE** | Copying, but a defense controls (transformative / parody / private / factual). |
+| **DISMISS** | No valid claim — uncopyrightable, public domain, no ownership, accused predates, forged registration, or wrong venue. |
 
 ---
 
 ## Anatomy of a `Case`
 
-Every field below maps 1:1 to the `Case` interface. Copy the
-[skeleton](#skeleton-copy-this) at the bottom and fill it in.
-
 ### Identity & framing
-- **`id`** — `"CASE-013"`. Unique; the tests enforce it.
-- **`caption`** — `"PLAINTIFF v. DEFENDANT"`, the invented parties.
-- **`era`** — one of `FOUNDATIONS · 1980s · 1990s · 2000s · 2010s · 2020s · AI_ERA`.
-- **`year`** — the diegetic filing year (the Bureau runs on a satirical future
-  calendar; the date-checker compares this against exhibit years and the term clock).
-- **`summary`** — one plain-language sentence at the top of the dossier. No jargon.
+- **`id`** — `"L2-S3"` (synopsis) or `"L2-BOSS"`. Unique; tests enforce it.
+- **`caption`** — `"PLAINTIFF v. DEFENDANT"`.
+- **`era`**, **`year`** — the era tag and diegetic filing year (drives the date-checker).
+- **`summary`** — one plain-language sentence. No jargon.
 
-### The exhibits (`works.original`, `works.accused`)
-Each is an `Exhibit`: `{ title, kind, caption, year? }`.
-- **`kind`** picks the CSS motif inside the `exhibit-frame` — one of
-  `album · code · book · photo · sculpture · film · logo · form`. **Never a bespoke
-  image** (DESIGN.md §11).
-- Put a **`year`** on an exhibit whenever dates are the discrepancy (independent
-  creation, public domain) — it prints on the exhibit tag for the date-checker.
+### Exhibits (`works.original`, `works.accused`)
+Each `Exhibit` is `{ title, kind, caption, year? }`. `kind` ∈
+`album · code · book · photo · sculpture · film · logo · form` — picks a CSS motif
+inside the `exhibit-frame`, **never a bespoke image** (DESIGN.md §11). Put a `year`
+on an exhibit when dates are the discrepancy.
 
-### The four-factor chips (`factors`)
-Authored as booleans; rendered as plain-language chips (labels in
-[`src/engine/factors.ts`](../src/engine/factors.ts)). The player reasons about the
-chips directly.
-
-| Path | Casual chip | Pushes toward |
-|---|---|---|
-| `purpose.commercial` | "Made money from it?" | INFRINGES |
-| `purpose.transformative` | "Changed its meaning?" | FAIR USE |
-| `nature.creative` | "Original was creative?" | INFRINGES |
-| `nature.unpublished` | "Original still unpublished?" | INFRINGES (esp. with `amount.heart`) |
-| `amount.substantial` | "Copied a lot?" | INFRINGES |
-| `amount.heart` | "Copied the heart?" | INFRINGES |
-| `market.substitutes` | "Replaces the original on the market?" | INFRINGES |
-
-Author these honestly even for DISMISS cases — but for a DISMISS the case dies on a
-threshold question, so the chips are flavor, not the decider.
+### Four-factor chips (`factors`)
+Booleans, rendered as plain chips (labels in
+[`src/engine/factors.ts`](../src/engine/factors.ts)): `purpose{commercial,
+transformative}`, `nature{creative, unpublished}`, `amount{substantial, heart}`,
+`market{substitutes}`. Reuse a preset from the `F` block in `levels.ts` and override
+what differs.
 
 ### Threshold ("DISMISS discrepancy") predicates
-These are the gate questions. Any one of them firing makes the case a **DISMISS**
-regardless of the factors — and each maps to a baseline Rulebook rule the player
-already has on Day 1:
+Any one firing makes the case a **DISMISS** on a permanent grammar rule, before the
+factors matter. For a merits case, set them all "clean" (spread the `clean` const in
+`levels.ts`):
 
-| Field (value that triggers DISMISS) | Rulebook rule | Real-world analogue |
+| Field (DISMISS trigger) | Grammar rule | Analogue |
 |---|---|---|
-| `copyrightable: false` | The Expression Rule | idea / method / blank form (Baker v. Selden) |
-| `inPublicDomain: true` | The Clock Rule | expired term → public domain |
-| `ownershipValid: false` | The Ownership Rule | broken chain of title / wrong registrant |
-| `accusedPredatesOriginal: true` | The Independence Rule | accused work is older → no copying possible |
-| `wrongBodyOfLaw: true` | The Venue Rule | it's really trademark/patent |
-| `registration.valid: false` | The Seal Rule | forged / impossible certificate |
-
-For a **non-threshold** case (a real merits fight), set all of these to their
-"clean" values (`copyrightable: true`, `inPublicDomain: false`,
-`ownershipValid: true`, `accusedPredatesOriginal: false`, `wrongBodyOfLaw: false`,
-valid registration).
+| `copyrightable: false` | The Expression Rule | idea / method / blank form |
+| `inPublicDomain: true` | The Clock Rule | expired term |
+| `ownershipValid: false` | The Ownership Rule | broken chain of title |
+| `accusedPredatesOriginal: true` | The Independence Rule | accused is older |
+| `wrongBodyOfLaw: true` | The Venue Rule | trademark/patent |
+| `registration.valid: false` | The Seal Rule | forged certificate |
 
 ### The claim (`claim`)
-- **`text`** — how the plaintiff/defendant frames it, in plain language.
-- **`citedPrecedentId?`** + **`citedCorrectly?`** — optional gotcha. Have a litigant
-  **cite a real rule that doesn't actually control** (e.g. cite the Parody Rule for
-  satire that doesn't target the original) and set `citedCorrectly: false`. The
-  engine still grades against the *true* controlling rule, so a mis-citation is a
-  trap the attentive player catches — it never changes the correct answer.
+- **`text`** — plain-language framing.
+- **`citedPrecedentId?` + `citedCorrectly?`** — optional gotcha: have a litigant cite
+  a real rule that doesn't control (e.g. cite the Parody Rule for satire) and set
+  `citedCorrectly: false`. The engine grades against the *true* rule, so a
+  mis-citation is a trap, never the answer.
 
-### The answer (this is the important part)
-The correct stamp is **time-bound**: it can flip when a precedent is handed down
-(DESIGN.md §4, §5.2). You author it as two fields:
+### The answer — `baselineRuling` + ordered `flips` (the important part)
+The correct stamp is time-bound. You author it as:
 
-- **`baselineRuling`** — the correct stamp under the *baseline* (Day-1) Rulebook,
-  before any precedent unlocks.
-- **`flip?`** — `{ precedentId, ruling }`. Once `precedentId` is unlocked, the
-  correct stamp becomes `ruling`. Omit `flip` for a case that never changes.
+- **`baselineRuling`** — the stamp under the **permanent rulebook alone** (before
+  this level's working rule applies).
+- **`flips?: Flip[]`** — ordered `{ precedentId, ruling }`. `resolveRuling` starts at
+  `baselineRuling` and applies each flip whose precedent is **active**, in order, so
+  the **last active flip wins**.
 
-The engine's `resolveRuling(case, unlocked)` returns `flip.ruling` if
-`flip.precedentId` is unlocked, else `baselineRuling`. That single mechanism is the
-whole "same facts, different day" engine.
+Because a level's synopses are graded with the working rule **active**, a doctrine
+synopsis carries a `flips` entry pointing at the working precedent — that's what
+makes the working rule decisive during the drill.
 
-- **`controllingPrecedentId?`** — the rule that actually controls the merits, for
-  the epilogue and the Rulebook cross-reference. (For a pure threshold DISMISS,
-  this is the baseline rule that killed it.)
-- **`unlocksBefore?`** — precedent ids handed down via a **SLIP OPINION** *before*
-  this case is presented. **If your case has a `flip`, its `flip.precedentId` must
-  appear here** (a test enforces this, so a flip is never unreachable).
+**Ordered flips model narrowing.** The satire case reads INFRINGES at baseline, would
+flip to FAIR_USE under Campbell, then flips back to INFRINGES once Rogers is active:
 
-### The reveal (`epilogue`)
-- **`realCase`** — e.g. `"Feist v. Rural (1991)"`.
-- **`text`** — what really happened and its cultural fallout (Obra-Dinn-style).
-  Satirical in voice, accurate in substance.
+```ts
+baselineRuling: "INFRINGES",
+flips: [
+  { precedentId: "campbell-acuff", ruling: "FAIR_USE" },
+  { precedentId: "rogers-koons",   ruling: "INFRINGES" }, // narrows Campbell; wins
+],
+```
+A genuine parody instead carries only `[{ campbell-acuff → FAIR_USE }]`, so Rogers
+does **not** narrow it — you control narrowing per case by which flips you list.
+
+- **`controllingPrecedentId?`** — the rule that controls the merits; used for the
+  reveal and to source the plain-language reason from that precedent's own holding.
+- **`isBoss?`** — set `true` on the boss (high-bench presentation).
+- **`epilogue`** — **required on the boss** (the real-case reveal); optional on
+  synopses (which only get a compact result flash).
 
 ### AI-era only (`isOpen`)
-Set `isOpen: true` for a 2020s finale case with **no fixed answer** (DESIGN.md §6).
-`evaluate()` refuses to grade these — they go through the consistency scorer against
-the player's own revealed preferences. Leave `baselineRuling` as a placeholder; it
-is ignored. (Not needed for first-era authoring.)
+`isOpen: true` → no fixed answer; `evaluate()` refuses it (graded by the consistency
+scorer, DESIGN.md §6). Not needed for the first-era ladder.
+
+---
+
+## Anatomy of a `Level`
+
+```ts
+{
+  id: "L7",
+  title: "The New Rule",
+  era: "2000s",
+  workingPrecedentId: "my-precedent", // provisional during the level
+  canonizes: "my-precedent",          // made permanent when the boss is decided
+  synopses: [ /* 3–5 Case objects: a clean YES, a clean NO, a trap */ ],
+  boss: { /* the real landmark Case, isBoss: true, with epilogue */ },
+}
+```
+
+- `workingPrecedentId` **must** be a non-baseline precedent, and `canonizes` should
+  equal it (a test enforces this).
+- Every `flips` entry on a level's cases must reference a precedent that is actually
+  active during the level (permanent-so-far + working) — a test enforces this, so a
+  flip can never be unreachable.
+- The mastery gate (pass all synopses) and the 3-strike collapse are **game rules**
+  in [`useCampaign.ts`](../src/state/useCampaign.ts) — you don't author them per case.
 
 ---
 
 ## Recipes
 
-**A Day-1 threshold DISMISS** (no precedent needed):
-set the triggering predicate, `baselineRuling: "DISMISS"`, no `flip`,
-`controllingPrecedentId` = the baseline rule, and put the tell in the evidence
-(a mismatched date, a forged seal, a trademark-flavored claim).
-
-**A plain INFRINGES** (Day-1 teacher): clean threshold predicates, factors all
-point against fair use (`commercial: true`, `transformative: false`,
-`substitutes: true`), `baselineRuling: "INFRINGES"`, no `flip`.
-
-**A flip that grants fair use** (e.g. parody): `baselineRuling: "INFRINGES"`,
-`flip: { precedentId: "campbell-acuff", ruling: "FAIR_USE" }`,
-`unlocksBefore: ["campbell-acuff"]`, and set `purpose.transformative: true`.
-
-**A flip that takes fair use away** (e.g. the heart of an unpublished work):
-`baselineRuling: "FAIR_USE"`, `flip: { precedentId: "harper-row", ruling: "INFRINGES" }`,
-`unlocksBefore: ["harper-row"]`, with `nature.unpublished: true` and `amount.heart: true`.
-
-**A mis-citation trap**: set `claim.citedPrecedentId` to a real rule and
-`claim.citedCorrectly: false`; the correct stamp is whatever the *true* controlling
-rule dictates, not what the citation implies.
+- **Threshold DISMISS synopsis** — set the triggering predicate,
+  `baselineRuling: "DISMISS"`, no flips. A great distractor that forces reading.
+- **Plain INFRINGES synopsis** — clean predicates, factors against fair use,
+  `baselineRuling: "INFRINGES"`, no flips.
+- **Working-rule DISMISS/FAIR_USE synopsis** — clean predicates,
+  `baselineRuling` = the pre-rule answer, `flips: [{ workingPrecedentId → newRuling }]`.
+- **Narrowing callback** — list the earlier precedent's flip *then* the narrower's.
+- **Mis-citation trap** — `claim.citedPrecedentId` + `citedCorrectly: false`.
 
 ---
 
 ## Checklist before you commit
-
-- [ ] A first-time player could reach the correct stamp from the chips + Rulebook alone.
-- [ ] The parties and works are invented; the real case appears only in `epilogue`.
-- [ ] `id` is unique.
-- [ ] Threshold predicates are set deliberately (all "clean" for a merits case).
-- [ ] If there's a `flip`, its `precedentId` is also in `unlocksBefore`.
-- [ ] `baselineRuling` and any `flip.ruling` are the stamps you actually intend.
+- [ ] A first-time player reaches the correct stamp from the chips + active Rulebook alone.
+- [ ] Synopsis parties are invented; the real case appears only on the boss `epilogue`.
+- [ ] `id` unique; boss has `isBoss: true` and an `epilogue`.
+- [ ] Threshold predicates set deliberately (all clean for a merits case).
+- [ ] Every `flips` precedent is active during the level; `canonizes === workingPrecedentId`.
 - [ ] `npm test` passes (content-integrity tests included).
 
 ---
 
-## Skeleton (copy this)
+## The Rulebook you can reference today
 
-```ts
-{
-  id: "CASE-013",
-  caption: "Plaintiff v. Defendant",
-  era: "FOUNDATIONS",
-  year: 2231,
-  summary: "One plain-language sentence framing the dispute.",
+**Baseline grammar (permanent from level 1):** `R-COPYING` · `R-TERM` ·
+`R-OWNERSHIP` · `R-INDEPENDENT` · `R-VENUE` · `R-REGISTRATION`.
 
-  works: {
-    original: { title: "The Work", kind: "book", caption: "…", year: 2229 },
-    accused:  { title: "The Accused Work", kind: "book", caption: "…", year: 2231 },
-  },
-
-  factors: {
-    purpose: { commercial: true,  transformative: false },
-    nature:  { creative:   true,  unpublished:    false },
-    amount:  { substantial: true, heart:          true  },
-    market:  { substitutes: true },
-  },
-
-  // Threshold predicates — all "clean" here (a real merits fight).
-  copyrightable: true,
-  inPublicDomain: false,
-  ownershipValid: true,
-  accusedPredatesOriginal: false,
-  wrongBodyOfLaw: false,
-  registration: { registrant: "Plaintiff", number: "TX-0-000-000", year: 2229, valid: true },
-
-  claim: {
-    text: "How the litigant frames it.",
-    // citedPrecedentId: "campbell-acuff", citedCorrectly: false,  // optional gotcha
-  },
-
-  controllingPrecedentId: "R-COPYING",
-  baselineRuling: "INFRINGES",
-  // flip: { precedentId: "campbell-acuff", ruling: "FAIR_USE" },  // optional
-  // unlocksBefore: ["campbell-acuff"],                            // required if flip is set
-
-  epilogue: {
-    realCase: "Real Case v. Other (YEAR)",
-    text: "What really happened and its cultural fallout.",
-  },
-}
-```
-
----
-
-## The first-era Rulebook you can reference today
-
-Baseline rules (unlocked Day 1): `R-COPYRIGHTABLE` · `R-TERM` · `R-OWNERSHIP` ·
-`R-INDEPENDENT` · `R-VENUE` · `R-REGISTRATION` · `R-COPYING`.
-
-Precedents that unlock via SLIP OPINION (usable as `flip` / `controlling` targets):
+**Boss precedents (each a level's working rule → canonized):**
 
 | id | Rulebook page | Real case | Effect |
 |---|---|---|---|
-| `feist-rural` | The Facts Rule | Feist v. Rural (1991) | facts/alphabetical listings aren't original → DISMISS |
-| `sony-universal` | The Time-Shift Rule | Sony v. Universal (1984) | private, non-commercial time-shifting → FAIR USE |
-| `harper-row` | The Heart Rule | Harper & Row v. Nation (1985) | heart of an *unpublished* work → INFRINGES |
-| `campbell-acuff` | The Parody Rule | Campbell v. Acuff-Rose (1994) | parody targeting the original is transformative → FAIR USE |
-| `rogers-koons` | The Satire Line | Rogers v. Koons (1992) | satire that doesn't target the original ≠ parody → INFRINGES |
+| `baker-selden` | The Expression Rule | Baker v. Selden (1879) | idea/method/blank form → DISMISS |
+| `feist-rural` | The Facts Rule | Feist v. Rural (1991) | facts/listings aren't original → DISMISS |
+| `sony-universal` | The Time-Shift Rule | Sony v. Universal (1984) | private time-shifting → FAIR USE |
+| `harper-row` | The Heart Rule | Harper & Row v. Nation (1985) | heart of an unpublished work → INFRINGES |
+| `campbell-acuff` | The Parody Rule | Campbell v. Acuff-Rose (1994) | parody targeting the original → FAIR USE |
+| `rogers-koons` | The Satire Line | Rogers v. Koons (1992) | satire ≠ parody; narrows Campbell → INFRINGES |
 
-To add a **new** precedent, append a `Precedent` to `src/content/precedents.ts`
-(`baseline: false`, plain + authentic text, `realCase`, optional `realQuote`,
-`narrows`/`overrules`) and reference its `id` from your case's `flip` /
-`unlocksBefore`.
+To add a precedent, append a `Precedent` to `precedents.ts` (`baseline: false`,
+plain + authentic text, `realCase`, optional `realQuote`, `narrows`/`overrules`) and
+build a `Level` around it in `levels.ts`.

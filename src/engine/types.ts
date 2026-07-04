@@ -120,8 +120,11 @@ export interface Registration {
  * down. This is the "same facts, different answer" engine of the genre and an
  * honest model of time-bound law (DESIGN.md §4, §5.2).
  *
- * Before `precedentId` is unlocked, `Case.baselineRuling` controls; after, `ruling`
- * controls. For cases that never flip, omit this and `baselineRuling` is the answer.
+ * A case carries an ordered list of flips. `resolveRuling` starts from
+ * `baselineRuling` and applies each flip whose `precedentId` is active, in order,
+ * so the **last** active flip wins. That models a later precedent **narrowing** an
+ * earlier one: e.g. a case reads FAIR_USE once Campbell (parody) is canonized, then
+ * flips again to INFRINGES once Rogers v. Koons (satire ≠ parody) narrows it.
  */
 export interface Flip {
   precedentId: string;
@@ -170,28 +173,52 @@ export interface Case {
     citedCorrectly?: boolean;
   };
 
-  /** The precedent that actually controls the merits, for the epilogue reveal. */
+  /**
+   * The precedent that actually controls the merits. Used for the epilogue reveal
+   * and, when the ruling isn't a threshold DISMISS, to source the plain-language
+   * reason from that precedent's holding (see `explainRuling`).
+   */
   controllingPrecedentId?: string;
 
-  /** Correct stamp under the baseline (Day-1) rulebook, before any flip unlocks. */
+  /** Correct stamp under the permanent rulebook alone, before any flip applies. */
   baselineRuling: Ruling;
-  /** If present, the ruling once `flip.precedentId` is unlocked. */
-  flip?: Flip;
+  /** Ordered flips; the last one whose precedent is active wins (see `Flip`). */
+  flips?: Flip[];
 
   /** AI-era case: no fixed answer — graded on internal consistency (DESIGN.md §6). */
   isOpen?: boolean;
 
-  /** Obra-Dinn-style reveal shown after the player rules (DESIGN.md §5.4). */
-  epilogue: {
+  /** A boss case — the real landmark, presented with high-bench ceremony. */
+  isBoss?: boolean;
+
+  /**
+   * Obra-Dinn-style reveal (DESIGN.md §5.4). Required on bosses (shown after the
+   * ruling); optional on drill synopses, which get only a compact result flash.
+   */
+  epilogue?: {
     /** The real case this mirrored, e.g. "Feist v. Rural (1991)". */
     realCase: string;
     /** What really happened and its cultural fallout. */
     text: string;
   };
+}
 
-  /**
-   * If set, a SLIP OPINION hands down these precedents *before* this case is
-   * presented in the docket — the morning-bulletin beat (DESIGN.md §4).
-   */
-  unlocksBefore?: string[];
+/**
+ * A level: one doctrine, drilled then decided (DESIGN.md §4, §8). The player
+ * scrutinizes the `synopses` against the rulebook until mastery, then faces the
+ * `boss` — the real landmark case. A correct boss ruling canonizes `canonizes`
+ * into the permanent rulebook, which may `narrows`/`overrules` earlier law.
+ */
+export interface Level {
+  id: string;
+  title: string;
+  era: Era;
+  /** The provisional working rule in force during this level (id into PRECEDENTS). */
+  workingPrecedentId: string;
+  /** The drill: fictional analogues graded under permanent + working rules. */
+  synopses: Case[];
+  /** The real landmark case that ends the level. */
+  boss: Case;
+  /** Precedent id made permanent when the boss is decided correctly. */
+  canonizes: string;
 }
