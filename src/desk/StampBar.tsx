@@ -13,7 +13,7 @@
  * open. Every stamp is disabled while a result is showing.
  */
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Ruling } from "../engine/types";
 import type { RegimeSpec } from "../engine/regimes";
 
@@ -60,6 +60,11 @@ export function StampBar({
   onStamp: (r: Ruling) => void;
 }) {
   const thunk = useThunk();
+  // The slot the player just slammed — drives the CSS slam animation for one beat, so
+  // the visual "ka-chunk" lands with the synthesized audio (CSS honours reduced-motion).
+  const [slammed, setSlammed] = useState<Ruling | null>(null);
+  const slamTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (slamTimer.current) clearTimeout(slamTimer.current); }, []);
   return (
     <div className="stampbar" role="group" aria-label="Stamps">
       {SLOT_ORDER.map((slot) => {
@@ -69,12 +74,15 @@ export function StampBar({
           <button
             key={slot}
             type="button"
-            className={`stamp stamp--${slot.toLowerCase()}${locked ? " lock" : ""}`}
+            className={`stamp stamp--${slot.toLowerCase()}${locked ? " lock" : ""}${slammed === slot ? " slam" : ""}`}
             disabled={disabled || locked}
             aria-disabled={disabled || locked}
             onClick={() => {
               if (locked || disabled) return;
               thunk();
+              setSlammed(slot);
+              if (slamTimer.current) clearTimeout(slamTimer.current);
+              slamTimer.current = setTimeout(() => setSlammed(null), 260);
               onStamp(slot);
             }}
           >
