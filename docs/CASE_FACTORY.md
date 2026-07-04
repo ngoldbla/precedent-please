@@ -18,6 +18,10 @@ by a **massively parallel batch** of subagents.
 
 ### Locked decisions (from planning Q&A)
 
+- **First run = the 21 copyright masters only.** They all fit the current engine unchanged.
+  The 22 real cross-IP cases are **deferred** until the non-copyright engine adaptation is
+  decided (§3a) — but the *fictional* "wrong venue → DISMISS" drill type stays available in
+  run-1 pools (see §3).
 - **AI-era cases are excluded** from the 50-drill model — they remain the open "you set
   precedent" finale (`DESIGN.md §6`; `evaluate()` throws on `isOpen`; the consistency scorer
   is unbuilt).
@@ -47,14 +51,20 @@ fair-use factors** — it models **copyright**. The 45 span patent, trademark, t
 CFAA, antitrust, and procedure. You cannot build a 50-drill *doctrine* level around patent
 obviousness inside a copyright examiner's Bureau.
 
-**Recommended approach — use all 45 in engine-appropriate roles** (leverages the existing
-`R-VENUE` "wrong body of law → DISMISS" rule so nothing is wasted):
+**Approach — three roles; run 1 builds only the first** (leverages the existing `R-VENUE`
+"wrong body of law → DISMISS" rule so nothing is wasted long-term):
 
-| Role | What it becomes | ~count |
-|---|---|---|
-| **Masters** | Copyright/fair-use/ownership/copyrightability cases → a chronological level, each with a 50-drill pool + boss | ~16 from the 45, **+ the 5 foundational built-ins not in the folder** (Baker, Feist, Sony, Harper & Row, Rogers) = **~21 masters** |
-| **Cross-IP distractors** | Patent/TM/trade-secret/CFAA cases → **"wrong venue → DISMISS"** drills sprinkled into pools (the litigant sues in the copyright Bureau over a trademark/patent) + epilogue Easter eggs | ~22 |
-| **Open finale (excluded)** | The unsettled AI cases → the `isOpen` climax, no fixed key | ~4 |
+| Role | What it becomes | ~count | Run 1? |
+|---|---|---|---|
+| **Masters** | Copyright/fair-use/ownership/copyrightability cases → a chronological level, each with a 50-drill pool + boss | ~16 from the folder **+ the 5 foundational built-ins not in the folder** (Baker, Feist, Sony, Harper & Row, Rogers) = **21 masters** (of which **6 already built**, **15 new**) | ✅ **yes** |
+| **Cross-IP** | Patent/TM/trade-secret/CFAA **real cases** → masters/epilogue Easter eggs under a future non-copyright regime | ~22 | ⛔ **deferred (§3a)** |
+| **Open finale** | The unsettled AI cases → the `isOpen` climax, no fixed key | ~4 | ⛔ excluded |
+
+**Run 1 keeps venue distractors — as fiction.** The ~20% threshold-distractor slice of each
+pool still rotates all six DISMISS gates, *including* wrong-venue (a fictional plaintiff suing
+in the copyright Bureau over a trademark/patent). That drill type needs no engine change and no
+real cross-IP case — the existing `Grumbly Foods v. Snack Rebel` synopsis already does exactly
+this. Only the **22 real cross-IP case studies** wait on §3a.
 
 ### Triage of the 45 (starting point — the generation session finalizes borderline calls)
 
@@ -73,8 +83,31 @@ obviousness inside a copyright examiner's Bureau.
 - **Open finale (excluded from drills):** 11 Thaler v. Vidal · 15 Andersen v. Stability ·
   16 Thomson Reuters v. Ross · 17 NYT v. OpenAI.
 
-> **This §3 mapping is the one open design decision.** It's flagged for confirmation at the
-> start of the generation session; everything else below is settled.
+> **Run-1 scope is settled: the 21 masters.** The one remaining open design decision is *how*
+> the engine should later handle cross-IP cases (§3a) — deferred, and not on the run-1 path.
+
+## 3a. Adapting the engine for cross-IP (deferred — not in run 1)
+
+The engine models copyright: three stamps (`INFRINGES / FAIR_USE / DISMISS`) and the four
+fair-use factors. Patent obviousness, trademark confusion, and trade-secret misappropriation
+don't fit that. Three directions, cheapest → most ambitious — a decision for a later session,
+recorded here so it isn't lost:
+
+- **A. Venue-only (no engine change).** Every non-copyright claim is DISMISS as wrong venue.
+  Zero cost; already supported. Pedagogically shallow — the player never *reasons about* patent
+  or trademark doctrine, only spots "not copyright." Good enough if cross-IP stays flavor.
+- **B. Unified "does the claim survive?" abstraction (medium).** Generalize the three stamps to
+  a regime-agnostic outcome (e.g. `UPHOLD / DEFENSE / DISMISS`) fed by per-regime factor sets
+  (trademark: likelihood-of-confusion factors; trade secret: secrecy + misappropriation; patent:
+  novelty/obviousness). One stamp UI, one grader shape, swappable rulebook pages per regime.
+  Keeps the *Papers, Please* feel; most of the work is authoring factor models + rulebook copy.
+- **C. Multi-regime Bureau (large).** Distinct stamp sets and inspection tools per IP regime,
+  with the Bureau's "department" switching by case. Richest, but a major UI/engine build and a
+  tonal shift from the tight copyright satire; roughly doubles master count.
+
+Recommendation when the time comes: **B**, because it preserves the single-stamp loop and the
+deterministic-key model while letting the ~22 cross-IP cases become real masters. **A** is the
+fallback if cross-IP should stay a distractor gag.
 
 ## 4. Chronological spine & compounding
 
@@ -164,9 +197,9 @@ Roster-independent; could be a separate small PR ahead of generation:
 1. **Legal accuracy.** Holdings/quotes/`narrows` edges must be right; a closed-book fact-check
    pass validates each master against its own `case-studies/*.json` (never the open web).
 2. **AI-era finale still owes a consistency scorer** — excluded here, noted so it isn't lost.
-3. **Scale/cost.** ~21 masters × 50 ≈ **1,050 drills** × (generate + validate + critic + retries).
-   **Pilot-gate strongly recommended:** run **one** master's 50-pool first for review, tune the
-   style guide, then fan out.
+3. **Scale/cost.** Run 1 = 21 masters × 50 ≈ **1,050 drills** × (generate + validate + critic +
+   retries). **Pilot-gate strongly recommended:** run **one** master's 50-pool first for review,
+   tune the style guide, then fan out the other 20.
 4. **Bundle size.** ~1,000+ cases as TS may bloat the build → prefer JSON data + lazy-load per
    era, or code-split pools.
 5. **Determinism.** The draw must be **seeded** (Daily-Docket shareability), never `Math.random`.
@@ -177,12 +210,13 @@ Roster-independent; could be a separate small PR ahead of generation:
 
 ## 9. Execution order (later session) & verification
 
-1. Confirm the §3 master/distractor/finale mapping.
+1. Finalize the **21-master** list + chronological order (resolve the two borderline folder
+   cases, Petrella and No Doubt — in or out). Cross-IP (§3a) and the AI finale stay out.
 2. Build the Stage-0 planner, the deterministic validator (Vitest), and the §7 engine/test
    changes. Gate: `npm test` green with the new structural test.
 3. **Pilot:** generate one master's 50-pool through Stages 1–5; human review.
-4. Fan out the remaining masters as a parallel batch; `log()` any spec that exhausts retries so
-   nothing is silently dropped.
+4. Fan out the remaining 20 masters as a parallel batch; `log()` any spec that exhausts retries
+   so nothing is silently dropped.
 5. Assemble pools, wire levels, run: full validator over all pools green; a seeded playthrough
    smoke test (à la `docs/ux-research/playthrough-driver.mjs`) confirms a level draws ~10, ramps,
    and the boss canonizes; bundle-size check.
