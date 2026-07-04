@@ -1,16 +1,21 @@
 /**
- * The three stamps (DESIGN.md §1, §11). The imprints are rendered in-engine as
- * styled text — crisp, recolorable, zero per-mark art. A short "ka-chunk" via
- * Web Audio (synthesized, no asset) sells the slam.
+ * The three stamps, pinned to the bottom of the locked screen (DESIGN.md §1, §11;
+ * handoff §4). Flat Carbon squares — Infringes (error red), Dismiss (charcoal ink),
+ * Fair Use (success green): a documented semantic-colour exception to Carbon's one
+ * accent (handoff §8). A synthesized "ka-chunk" (Web Audio, no asset) sells the slam.
+ *
+ * Fair Use is LOCKED until Docket 3 (Sony), when it can first be correct — until then
+ * it shows "Unlocks in Docket 3" and can't be pressed (README P0). Every stamp is
+ * disabled while a result is showing.
  */
 
 import { useRef } from "react";
 import type { Ruling } from "../engine/types";
 
 const STAMPS: { ruling: Ruling; label: string; hint: string }[] = [
-  { ruling: "INFRINGES", label: "INFRINGES", hint: "Copying + no defense holds" },
-  { ruling: "FAIR_USE", label: "FAIR USE", hint: "Copying, but a defense controls" },
-  { ruling: "DISMISS", label: "DISMISS", hint: "No valid claim at all" },
+  { ruling: "INFRINGES", label: "Infringes", hint: "Copying + no defense holds" },
+  { ruling: "DISMISS", label: "Dismiss", hint: "No valid claim at all" },
+  { ruling: "FAIR_USE", label: "Fair use", hint: "Copying, but a defense controls" },
 ];
 
 /** Synthesize a percussive thunk — no audio asset needed (DESIGN.md §10). */
@@ -39,25 +44,38 @@ function useThunk() {
   };
 }
 
-export function StampBar({ disabled, onStamp }: { disabled?: boolean; onStamp: (r: Ruling) => void }) {
+export function StampBar({
+  disabled,
+  fairUseUnlocked,
+  onStamp,
+}: {
+  disabled?: boolean;
+  fairUseUnlocked: boolean;
+  onStamp: (r: Ruling) => void;
+}) {
   const thunk = useThunk();
   return (
     <div className="stampbar" role="group" aria-label="Stamps">
-      {STAMPS.map((s) => (
-        <button
-          key={s.ruling}
-          type="button"
-          className={`stamp stamp--${s.ruling.toLowerCase()}`}
-          disabled={disabled}
-          onClick={() => {
-            thunk();
-            onStamp(s.ruling);
-          }}
-        >
-          <span className="stamp__imprint">{s.label}</span>
-          <span className="stamp__hint">{s.hint}</span>
-        </button>
-      ))}
+      {STAMPS.map((s) => {
+        const locked = s.ruling === "FAIR_USE" && !fairUseUnlocked;
+        return (
+          <button
+            key={s.ruling}
+            type="button"
+            className={`stamp stamp--${s.ruling.toLowerCase()}${locked ? " lock" : ""}`}
+            disabled={disabled || locked}
+            aria-disabled={disabled || locked}
+            onClick={() => {
+              if (locked || disabled) return;
+              thunk();
+              onStamp(s.ruling);
+            }}
+          >
+            <span className="v">{s.label}</span>
+            {locked ? <span className="locknote">Unlocks in Docket 3</span> : <span className="h">{s.hint}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }

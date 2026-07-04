@@ -105,6 +105,7 @@ export const LEVELS: Level[] = [
       },
       {
         id: "L1-S2",
+        decisiveFactorKeys: ["amount.substantial", "amount.heart"],
         caption: "Muralist Vane v. Poster Pirate",
         era: "FOUNDATIONS",
         year: 2231,
@@ -194,6 +195,7 @@ export const LEVELS: Level[] = [
       },
       {
         id: "L2-S2",
+        decisiveFactorKeys: ["nature.creative"],
         caption: "Curator Bell v. Cheap Anthology Co.",
         era: "FOUNDATIONS",
         year: 2231,
@@ -265,6 +267,7 @@ export const LEVELS: Level[] = [
     synopses: [
       {
         id: "L3-S1",
+        decisiveFactorKeys: ["purpose.commercial", "market.substitutes"],
         caption: "StreamGuard Studios v. Homereel",
         era: "1980s",
         year: 2232,
@@ -283,6 +286,7 @@ export const LEVELS: Level[] = [
       },
       {
         id: "L3-S2",
+        decisiveFactorKeys: ["purpose.commercial", "market.substitutes"],
         caption: "StreamGuard Studios v. BootlegBarn",
         era: "1980s",
         year: 2232,
@@ -318,6 +322,7 @@ export const LEVELS: Level[] = [
     ],
     boss: {
       id: "L3-BOSS",
+      decisiveFactorKeys: ["purpose.commercial", "market.substitutes"],
       caption: "Universal City Studios v. Sony",
       era: "1980s",
       year: 2232,
@@ -353,6 +358,7 @@ export const LEVELS: Level[] = [
     synopses: [
       {
         id: "L4-S1",
+        decisiveFactorKeys: ["amount.heart", "nature.unpublished"],
         caption: "MemoirHouse v. The Daily Dispatch",
         era: "1980s",
         year: 2232,
@@ -371,6 +377,7 @@ export const LEVELS: Level[] = [
       },
       {
         id: "L4-S2",
+        decisiveFactorKeys: ["purpose.transformative", "nature.unpublished"],
         caption: "Senator Cray v. The Civic Review",
         era: "1980s",
         year: 2232,
@@ -387,6 +394,7 @@ export const LEVELS: Level[] = [
       },
       {
         id: "L4-S3",
+        decisiveFactorKeys: ["amount.heart", "nature.unpublished"],
         caption: "Vellum Press v. Scoop Weekly",
         era: "1980s",
         year: 2232,
@@ -406,6 +414,7 @@ export const LEVELS: Level[] = [
     ],
     boss: {
       id: "L4-BOSS",
+      decisiveFactorKeys: ["amount.heart", "nature.unpublished"],
       caption: "Harper & Row v. The Nation",
       era: "1980s",
       year: 2232,
@@ -441,6 +450,7 @@ export const LEVELS: Level[] = [
     synopses: [
       {
         id: "L5-S1",
+        decisiveFactorKeys: ["purpose.transformative"],
         caption: "Soggy the Frog Music v. The Ribbit Sisters",
         era: "1990s",
         year: 2233,
@@ -459,6 +469,7 @@ export const LEVELS: Level[] = [
       },
       {
         id: "L5-S2",
+        decisiveFactorKeys: ["purpose.transformative"],
         caption: "Anthem Records v. Karaoke King",
         era: "1990s",
         year: 2233,
@@ -476,6 +487,7 @@ export const LEVELS: Level[] = [
       },
       {
         id: "L5-S3",
+        decisiveFactorKeys: ["purpose.transformative"],
         caption: "Golden Oldies v. Sneer Collective",
         era: "1990s",
         year: 2233,
@@ -495,6 +507,7 @@ export const LEVELS: Level[] = [
     ],
     boss: {
       id: "L5-BOSS",
+      decisiveFactorKeys: ["purpose.transformative"],
       caption: "Acuff-Rose Music v. Campbell",
       era: "1990s",
       year: 2233,
@@ -532,6 +545,7 @@ export const LEVELS: Level[] = [
     synopses: [
       {
         id: "L6-S1",
+        decisiveFactorKeys: ["purpose.transformative"],
         caption: "Photographer Rowan v. Sculptor Blyth",
         era: "1990s",
         year: 2233,
@@ -558,6 +572,7 @@ export const LEVELS: Level[] = [
       },
       {
         id: "L6-S2",
+        decisiveFactorKeys: ["purpose.transformative"],
         caption: "Pop Idol Music v. The Spoofers",
         era: "1990s",
         year: 2233,
@@ -577,6 +592,7 @@ export const LEVELS: Level[] = [
       },
       {
         id: "L6-S3",
+        decisiveFactorKeys: ["purpose.transformative"],
         caption: "Illustrator Fenn v. Adman Cole",
         era: "1990s",
         year: 2233,
@@ -599,6 +615,7 @@ export const LEVELS: Level[] = [
     ],
     boss: {
       id: "L6-BOSS",
+      decisiveFactorKeys: ["purpose.transformative"],
       caption: "Rogers v. Koons",
       era: "1990s",
       year: 2233,
