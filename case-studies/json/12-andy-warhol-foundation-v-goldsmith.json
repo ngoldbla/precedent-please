@@ -1,0 +1,63 @@
+{
+  "id": 12,
+  "slug": "12-andy-warhol-foundation-v-goldsmith",
+  "title": "Celebrity Portrait Transformation",
+  "category": "copyright",
+  "case": {
+    "name": "Andy Warhol Foundation v. Goldsmith",
+    "citation": "598 U.S. 508 (2023)",
+    "court": "U.S. Supreme Court",
+    "year": 2023,
+    "parties": [
+      "Andy Warhol Foundation for the Visual Arts",
+      "Lynn Goldsmith"
+    ],
+    "outcome": "The Supreme Court held 7-2 that the Andy Warhol Foundation's licensing of a Warhol silkscreen portrait of Prince (based on Goldsmith's photograph) for a magazine cover was not fair use. When both works share the same purpose (magazine illustration), adding new expression alone doesn't make the use fair.",
+    "keyHolding": "When a secondary work shares the same commercial purpose as the original, adding new meaning or expression is insufficient to establish fair use under factor one."
+  },
+  "legalContext": {
+    "doctrines": [
+      "fair use",
+      "transformative use",
+      "derivative works",
+      "purpose and character of use"
+    ],
+    "statutes": [
+      "17 U.S.C. § 107",
+      "17 U.S.C. § 106(2)"
+    ],
+    "relevantPrecedents": [
+      "Campbell v. Acuff-Rose Music (1994)",
+      "Google v. Oracle (2021)",
+      "Cariou v. Prince (2d Cir. 2013)"
+    ],
+    "keyFacts": [
+      "Warhol created Prince series from Goldsmith's 1981 photograph",
+      "AWF licensed portrait to Conde Nast for magazine cover",
+      "both works served as celebrity portraits for commercial editorial use"
+    ]
+  },
+  "educationalNote": "Andy Warhol Foundation v. Goldsmith narrowed the transformative use doctrine, holding that sharing the same commercial purpose as the original weighs against fair use even when the secondary work adds new expression.",
+  "hypotheticalScenario": "You're a visual artist who created a distinctive portrait series based on a photographer's celebrity photos. The photographer claims infringement, but you argue your artistic additions make the works transformative.",
+  "arguments": {
+    "strong": [
+      "same commercial purpose",
+      "licensing market harm",
+      "derivative work right",
+      "purpose and character",
+      "superseding use"
+    ],
+    "weak": [
+      "all art transforms",
+      "Warhol is famous so it's fine",
+      "adding artistic elements always makes it fair use"
+    ]
+  },
+  "tags": [
+    "copyright",
+    "fair use",
+    "transformative use",
+    "visual art",
+    "supreme court"
+  ]
+}

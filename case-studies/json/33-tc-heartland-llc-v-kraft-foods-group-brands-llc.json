@@ -1,0 +1,64 @@
+{
+  "id": 33,
+  "slug": "33-tc-heartland-llc-v-kraft-foods-group-brands-llc",
+  "title": "Landmark Precedent",
+  "category": "court_ruling",
+  "case": {
+    "name": "TC Heartland LLC v. Kraft Foods Group Brands LLC",
+    "citation": "581 U.S. 258 (2017)",
+    "court": "U.S. Supreme Court",
+    "year": 2017,
+    "parties": [
+      "TC Heartland LLC",
+      "Kraft Foods Group Brands LLC"
+    ],
+    "outcome": "The Supreme Court unanimously held that for purposes of the patent venue statute (28 U.S.C. § 1400(b)), a domestic corporation 'resides' only in its state of incorporation, not everywhere it is subject to personal jurisdiction. This dramatically reduced forum shopping in patent litigation.",
+    "keyHolding": "Under 28 U.S.C. § 1400(b), a domestic corporation resides only in its state of incorporation for purposes of patent venue. The broader general venue statute does not supplement the patent-specific venue provision."
+  },
+  "legalContext": {
+    "doctrines": [
+      "patent venue",
+      "forum shopping",
+      "personal jurisdiction vs. venue",
+      "statutory interpretation"
+    ],
+    "statutes": [
+      "28 U.S.C. § 1400(b) (patent venue)",
+      "28 U.S.C. § 1391 (general venue)"
+    ],
+    "relevantPrecedents": [
+      "Fourco Glass Co. v. Transmirra Products (1957)",
+      "VE Holding Corp. v. Johnson Gas Appliance (Fed. Cir. 1990)",
+      "In re Cray Inc. (Fed. Cir. 2017)"
+    ],
+    "keyFacts": [
+      "Kraft sued TC Heartland in Delaware despite TC Heartland being an Indiana company",
+      "Eastern District of Texas handled 44% of all patent cases pre-ruling",
+      "Supreme Court returned to narrow reading of patent venue statute",
+      "filing patterns shifted dramatically after the decision"
+    ]
+  },
+  "educationalNote": "In TC Heartland v. Kraft Foods, the Supreme Court held that patent cases must be filed where the defendant is incorporated, not anywhere the defendant does business. This devastated the Eastern District of Texas, which had been the most popular venue for patent suits.",
+  "hypotheticalScenario": "A Supreme Court ruling has dramatically changed where patent cases can be filed. Previously, patent holders could sue in any district with a favorable local court. The new ruling restricts venue to where defendants are incorporated, potentially upending your litigation strategy and the value of pending cases.",
+  "arguments": {
+    "strong": [
+      "venue statute limits forum shopping",
+      "state of incorporation standard",
+      "patent-specific venue controls",
+      "statutory interpretation principles",
+      "Fourco Glass precedent"
+    ],
+    "weak": [
+      "patent holders should sue anywhere they want",
+      "venue doesn't matter",
+      "all courts are the same"
+    ]
+  },
+  "tags": [
+    "patent",
+    "venue",
+    "forum shopping",
+    "Supreme Court",
+    "litigation strategy"
+  ]
+}

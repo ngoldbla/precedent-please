@@ -1,0 +1,61 @@
+{
+  "id": 1,
+  "slug": "01-apple-v-samsung",
+  "title": "Smartphone Design Wars",
+  "category": "patent",
+  "case": {
+    "name": "Apple v. Samsung",
+    "citation": "580 U.S. 53 (2016)",
+    "court": "U.S. Supreme Court",
+    "year": 2016,
+    "parties": [
+      "Apple Inc.",
+      "Samsung Electronics"
+    ],
+    "outcome": "The Supreme Court vacated the $399M design patent damages award, holding that 'article of manufacture' for calculating total profit need not be the entire product sold. The case was remanded for a new damages calculation.",
+    "keyHolding": "Design patent damages under 35 U.S.C. 289 may be limited to profits attributable to the component embodying the design, not the entire product."
+  },
+  "legalContext": {
+    "doctrines": [
+      "design patent infringement",
+      "article of manufacture",
+      "total profit disgorgement",
+      "trade dress"
+    ],
+    "statutes": [
+      "35 U.S.C. § 289",
+      "35 U.S.C. § 171"
+    ],
+    "relevantPrecedents": [
+      "Gorham Co. v. White (1871)",
+      "Samsung v. Apple (Fed. Cir. 2015)"
+    ],
+    "keyFacts": [
+      "Samsung copied iPhone rounded-rectangle design and icon grid",
+      "jury awarded $399M in total Samsung profits",
+      "Supreme Court created four-factor test for identifying relevant article of manufacture"
+    ]
+  },
+  "educationalNote": "In Apple v. Samsung, the Supreme Court held that design patent damages should be based on the 'article of manufacture' — which may be a component, not the entire product.",
+  "hypotheticalScenario": "A rival company has copied your smartphone's distinctive rounded-rectangle design and icon layout. You've filed suit claiming design patent infringement and seeking total profits from their infringing devices.",
+  "arguments": {
+    "strong": [
+      "article of manufacture",
+      "component not entire product",
+      "35 U.S.C. 289",
+      "ornamental design",
+      "total profit disgorgement"
+    ],
+    "weak": [
+      "rounded rectangles are obvious",
+      "everyone copies designs",
+      "software not hardware"
+    ]
+  },
+  "tags": [
+    "design patent",
+    "damages",
+    "supreme court",
+    "smartphone"
+  ]
+}

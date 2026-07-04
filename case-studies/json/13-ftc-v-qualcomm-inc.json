@@ -1,0 +1,64 @@
+{
+  "id": 13,
+  "slug": "13-ftc-v-qualcomm-inc",
+  "title": "FRAND Licensing Standoff",
+  "category": "patent",
+  "case": {
+    "name": "FTC v. Qualcomm Inc.",
+    "citation": "969 F.3d 974 (9th Cir. 2020)",
+    "court": "U.S. Court of Appeals for the Ninth Circuit",
+    "year": 2020,
+    "parties": [
+      "Federal Trade Commission",
+      "Qualcomm Incorporated"
+    ],
+    "outcome": "The Ninth Circuit reversed the district court's ruling against Qualcomm, finding that Qualcomm's licensing practices (charging royalties on the device price rather than the chip price) did not violate antitrust law. The 'no license, no chips' policy was not anticompetitive.",
+    "keyHolding": "SEP holders have broad discretion in licensing practices; charging royalties based on device price rather than chip price is not inherently anticompetitive."
+  },
+  "legalContext": {
+    "doctrines": [
+      "FRAND licensing",
+      "patent hold-up",
+      "patent hold-out",
+      "antitrust and IP intersection",
+      "smallest salable unit"
+    ],
+    "statutes": [
+      "Sherman Act § 2",
+      "35 U.S.C. § 283"
+    ],
+    "relevantPrecedents": [
+      "Microsoft Corp. v. Motorola (W.D. Wash. 2013)",
+      "TCL v. Ericsson (C.D. Cal. 2017)",
+      "Unwired Planet v. Huawei (UK Supreme Court 2020)"
+    ],
+    "keyFacts": [
+      "Qualcomm charged royalties based on handset price, not chip price",
+      "FTC alleged anticompetitive 'no license, no chips' policy",
+      "Ninth Circuit found practices within bounds of patent rights"
+    ]
+  },
+  "educationalNote": "Qualcomm's FRAND disputes highlighted the tension between SEP holders' right to fair compensation and implementers' need for access. Courts have developed frameworks for determining FRAND royalty rates.",
+  "hypotheticalScenario": "You hold standard-essential patents for wireless technology and are demanding what you believe are fair royalties from a major device maker. They accuse you of charging excessive rates and violating your FRAND commitment.",
+  "arguments": {
+    "strong": [
+      "FRAND commitment",
+      "smallest salable unit",
+      "patent hold-up",
+      "royalty stacking",
+      "incremental value"
+    ],
+    "weak": [
+      "charge whatever you want",
+      "patent holders have absolute rights",
+      "standards don't matter"
+    ]
+  },
+  "tags": [
+    "patent",
+    "FRAND",
+    "antitrust",
+    "standard essential patent",
+    "wireless"
+  ]
+}
