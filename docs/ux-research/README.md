@@ -182,3 +182,37 @@ tiles on change.
    action belong in one glance — the genre's core readability.
 
 *The loop is good — protect the reveal, ramp the rest.*
+
+---
+
+## Single-screen redesign (Carbon)
+
+Follow-up to the field notes: the desk rebuilt as **one locked screen that never scrolls**, with all
+reference material moved into **pull-out drawers** — a **desktop** and a **mobile** version — styled to
+IBM's **Carbon Design System** (IBM Plex Sans, flat 0px corners, one-blue accent, 1px hairlines).
+
+Interactive prototype: [`single-screen-redesign.html`](./single-screen-redesign.html) (self-contained,
+Plex Sans embedded; both device prototypes are clickable — stamp a case, pull the drawers).
+
+### What locks on screen vs. what pulls out
+
+| Locked (always visible) | Drawer (pulled out on demand) |
+|---|---|
+| HUD — docket / case / strikes / pay + casual↔authentic | **Rulebook** — right rail (desktop) / bottom sheet (mobile), non-modal, shows only rules *in play* |
+| Case caption + summary | **Registration certificate** — decisive only for threshold cases; closed by default |
+| Deciding factor chips (the controlling one is marked) | **Exhibits — compare** — Work vs Accused enlarged; a lightbox, not a scroll |
+| The claim + a **"check the cite"** action | **Casebook & help / tutorial** — reference, never in the decision path |
+| The three stamps (pinned bottom) + in-frame result strip | **Phase cards** (briefing / boss / canonize) — bottom-sheet drawers |
+
+### Improvements implemented in the prototype
+
+- **P0 — Progressive Rulebook.** Drawer badged "3 of 8 in play"; rules appear as cases put them in play.
+- **P0 — Two stamps on day one.** Fair Use is locked with a visible "Unlocks in Docket 3" note.
+- **P0 — Deciding chips only.** The controlling factor carries a blue rule + a "decides this" tag.
+- **P1 — Locked screen.** Case + stamps + HUD always visible; reference lives in drawers; zero page scroll.
+- **P1 — "Check the cite" is a button** that opens the Rulebook to the cited rule.
+- **P1 — Strike counter fixed** ("Strike 1 of 3 — 2 left") with live HUD updates on the stamp.
+- **P2 — Queue + streak** surfaced in the HUD; one-step coach marks noted.
+
+![Desktop — locked desk with the Rulebook drawer pulled out](./images/redesign-desktop.jpg)
+![Mobile — the same desk, one column, Rulebook as a bottom sheet](./images/redesign-mobile.jpg)
