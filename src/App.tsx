@@ -22,6 +22,7 @@ import { BriefingCard } from "./desk/BriefingCard";
 import { BossIntro } from "./desk/BossIntro";
 import { CanonizeCard } from "./desk/CanonizeCard";
 import { CollapsedCard } from "./desk/CollapsedCard";
+import { Welcome } from "./desk/Welcome";
 
 type DrawerName = "rb" | "reg" | "exh";
 
@@ -42,6 +43,9 @@ export default function App() {
 
   const [drawer, setDrawer] = useState<DrawerName | null>(null);
   const [citeTarget, setCiteTarget] = useState<string | null>(null);
+  // The one-time cold open (splash → orientation) runs before the desk boots, so the
+  // first thing a player sees is the pitch — not an abrupt Docket-1 briefing.
+  const [booted, setBooted] = useState(false);
 
   const { phase } = state;
   const canStamp = phase === "docket" || phase === "boss";
@@ -66,6 +70,16 @@ export default function App() {
   const caseLabel = showingBoss ? "Boss" : `${queuePosition.index} / ${queuePosition.total}`;
   const docketNo = Math.min(state.levelIndex + 1, totalLevels);
   const graduated = phase === "graduated";
+
+  if (!booted) {
+    return (
+      <div className="app">
+        <div className="screen">
+          <Welcome totalLevels={totalLevels} onEnter={() => setBooted(true)} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="app">
