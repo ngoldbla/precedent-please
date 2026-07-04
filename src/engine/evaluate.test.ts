@@ -5,6 +5,7 @@ import { REGIMES, regimeOf, GATE_ORDER } from "./regimes";
 import { LEVELS, CASE_BY_ID, CASES } from "../content/levels";
 import { BASELINE_PRECEDENT_IDS, PRECEDENT_BY_ID, PRECEDENTS } from "../content/precedents";
 import { rulebookView } from "../desk/RulebookDrawer";
+import { deskEvidence } from "../desk/evidence";
 
 /** The regime a case/level/precedent is decided under (default copyright). */
 const regimeIdOf = (x: { regime?: Regime }): Regime => x.regime ?? "copyright";
@@ -341,6 +342,65 @@ describe("regime framework — cross-IP is self-consistent (docs/CASE_FACTORY.md
       // Copyright locks the defense slot until Sony; the cross-IP regimes leave it open.
       if (regime === "copyright") expect(spec.defenseUnlockedBy).toBeTruthy();
       else expect(spec.defenseUnlockedBy, `${regime} leaves the defense slot open`).toBeUndefined();
+    }
+  });
+});
+
+describe("regime presentation — the vocabulary actually reaches the desk", () => {
+  /** Find the level index of a level by id (for `activeDuring`). */
+  const indexOf = (id: string) => LEVELS.findIndex((l) => l.id === id);
+
+  // One boss per cross-IP regime + the distinctive face its DISMISS slot should show.
+  const cases: { level: string; regime: Regime; liable: string; defense: string; dismiss: string }[] = [
+    { level: "L22", regime: "trademark", liable: "Confusing", defense: "Nominative", dismiss: "No mark" },
+    { level: "L23", regime: "patent", liable: "Infringes", defense: "Non-infringing", dismiss: "Invalid" },
+    { level: "L24", regime: "trade-secret", liable: "Misappropriated", defense: "Fair means", dismiss: "Not secret" },
+    { level: "L25", regime: "cfaa", liable: "Unauthorized", defense: "Authorized", dismiss: "No violation" },
+  ];
+
+  it("each cross-IP boss shows its regime's stamp faces, not copyright's", () => {
+    for (const c of cases) {
+      const boss = LEVELS[indexOf(c.level)].boss;
+      const spec = regimeOf(boss.regime);
+      expect(spec.stamps.INFRINGES.label, `${c.level} liable face`).toBe(c.liable);
+      expect(spec.stamps.FAIR_USE.label, `${c.level} defense face`).toBe(c.defense);
+      expect(spec.stamps.DISMISS.label, `${c.level} dismiss face`).toBe(c.dismiss);
+    }
+  });
+
+  it("a merits cross-IP case surfaces its regime's evidence chips (not copyright factors)", () => {
+    for (const c of cases) {
+      const boss = LEVELS[indexOf(c.level)].boss;
+      const ev = deskEvidence(boss, "casual");
+      // Every rendered chip key belongs to the case's authored factorChips (regime vocabulary).
+      const authored = new Set((boss.factorChips ?? []).map((chip) => chip.key));
+      expect(ev.chips.length, `${c.level} renders chips`).toBeGreaterThan(0);
+      for (const chip of ev.chips) {
+        expect(authored.has(chip.key), `${c.level} chip ${chip.key} is a regime chip`).toBe(true);
+      }
+    }
+  });
+
+  it("a cross-IP threshold case surfaces its regime's threshold chip + reason", () => {
+    // The first synopsis that trips a gate in each cross-IP pool reads in regime language.
+    for (const c of cases) {
+      const lvl = LEVELS[indexOf(c.level)];
+      const gated = lvl.synopses.find((s) => hasThresholdGate(s));
+      expect(gated, `${c.level} has a threshold distractor`).toBeDefined();
+      const ev = deskEvidence(gated!, "authentic");
+      expect(ev.chips[0]?.label, `${c.level} threshold chip renders`).toBeTruthy();
+      // The reversal reason is drawn from the regime's threshold phrasings.
+      const reason = explainRuling(gated!, "DISMISS", activeDuring(indexOf(c.level)), PRECEDENT_BY_ID);
+      expect(reason.length, `${c.level} threshold reason`).toBeGreaterThan(0);
+    }
+  });
+
+  it("each cross-IP boss grades correctly under its level's active rulebook", () => {
+    for (const c of cases) {
+      const i = indexOf(c.level);
+      const boss = LEVELS[i].boss;
+      const v = evaluate(boss.intendedRuling!, boss, activeDuring(i), PRECEDENT_BY_ID);
+      expect(v.outcome, `${c.level} boss upheld on intended stamp`).toBe("correct");
     }
   });
 });
