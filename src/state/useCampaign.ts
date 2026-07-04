@@ -37,8 +37,56 @@ export type Phase =
   | "graduated";
 
 export const STRIKE_LIMIT = 3;
-/** Fair Use is only ever correct once Sony (Docket 3) is in play (README P0). */
-export const FAIR_USE_LEVEL_INDEX = 2;
+
+/**
+ * Seeded draw (docs/CASE_FACTORY.md §7). A master level carries a large pool of
+ * fictional drills; the docket is a fixed-seed subset of that pool — a small,
+ * varied slice instead of all ~50, drawn deterministically (never `Math.random`,
+ * so grading is reproducible everywhere — DESIGN.md §8, §9). The seed is a constant
+ * today, so a given level always draws the same slice; that is what lets the initial
+ * draw, the mastery target, and a re-drill agree without threading the drawn set
+ * through state. Wiring in a per-day/per-session seed (a shareable Daily Docket) is a
+ * future extension that only changes the seed expression in `drawnSynopsisIds`.
+ */
+export const DRAW_COUNT = 10;
+/** Base docket seed; XORed with the level to give each level its own stable draw. */
+const DOCKET_SEED = 0x9e3779b9;
+
+/** mulberry32 — a tiny deterministic PRNG (seed in, uniform [0,1) out). */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A seeded Fisher–Yates shuffle — pure, reproducible from `seed`. */
+function seededShuffle<T>(arr: readonly T[], seed: number): T[] {
+  const a = [...arr];
+  const rnd = mulberry32(seed);
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/**
+ * The synopsis ids drilled this level: the whole pool when it is small (the six
+ * built-in levels are unchanged), else a seeded `DRAW_COUNT`-case draw of the pool.
+ * Deterministic in `levelIndex`, so the queue, the mastery target, and a re-drill all
+ * agree without threading the drawn set through state.
+ */
+export function drawnSynopsisIds(levelIndex: number): string[] {
+  const lvl = LEVELS[levelIndex];
+  if (!lvl) return [];
+  const ids = lvl.synopses.map((s) => s.id);
+  if (ids.length <= DRAW_COUNT) return ids;
+  return seededShuffle(ids, (DOCKET_SEED ^ (levelIndex + 1)) >>> 0).slice(0, DRAW_COUNT);
+}
 
 export interface CampaignState {
   term: Terminology;
@@ -68,11 +116,10 @@ type Action =
   | { type: "RESTART" };
 
 function levelSlice(levelIndex: number): Pick<CampaignState, "levelIndex" | "phase" | "queue" | "passed" | "strikes" | "inBoss" | "lastVerdict"> {
-  const lvl = LEVELS[levelIndex];
   return {
     levelIndex,
     phase: "briefing",
-    queue: lvl.synopses.map((s) => s.id),
+    queue: drawnSynopsisIds(levelIndex),
     passed: [],
     strikes: 0,
     inBoss: false,
@@ -210,8 +257,8 @@ function coreReducer(state: CampaignState, action: Action): CampaignState {
           return { ...state, phase: "docket" };
 
         case "collapsed":
-          // Re-drill: fresh queue, strikes cleared, progress reset.
-          return { ...state, phase: "docket", queue: lvl.synopses.map((s) => s.id), passed: [], strikes: 0, lastVerdict: null };
+          // Re-drill: fresh queue (same seeded draw), strikes cleared, progress reset.
+          return { ...state, phase: "docket", queue: drawnSynopsisIds(state.levelIndex), passed: [], strikes: 0, lastVerdict: null };
 
         case "bossIntro":
           return { ...state, phase: "boss", lastVerdict: null };
@@ -222,7 +269,7 @@ function coreReducer(state: CampaignState, action: Action): CampaignState {
           if (v.outcome === "correct") {
             const passed = [...state.passed, v.caseId];
             const queue = state.queue.filter((id) => id !== v.caseId);
-            if (passed.length >= lvl.synopses.length) {
+            if (passed.length >= drawnSynopsisIds(state.levelIndex).length) {
               return { ...state, phase: "bossIntro", passed, queue, lastVerdict: null };
             }
             return { ...state, phase: "docket", passed, queue, lastVerdict: null };
@@ -276,7 +323,8 @@ export function useCampaign() {
   const level = LEVELS[state.levelIndex] ?? null;
   const showingBoss = isShowingBoss(state);
   const currentCase = currentCaseOf(state);
-  const synopsisCount = level?.synopses.length ?? 0;
+  // The drilled count is the seeded draw, not the whole pool (docs/CASE_FACTORY.md §7).
+  const synopsisCount = level ? drawnSynopsisIds(state.levelIndex).length : 0;
 
   return {
     state,
@@ -288,8 +336,8 @@ export function useCampaign() {
     mastery: { passed: state.passed.length, target: synopsisCount },
     /** For the HUD "Case n / m" readout (the boss is shown as "Boss"). */
     queuePosition: { index: Math.min(state.passed.length + 1, synopsisCount || 1), total: synopsisCount },
-    /** Fair Use is a live stamp only from Docket 3 (Sony) onward (README P0). */
-    fairUseUnlocked: state.levelIndex >= FAIR_USE_LEVEL_INDEX || state.permanent.includes("sony-universal"),
+    /** Fair Use is a live stamp only once Sony's Time-Shift Rule is in play (README P0). */
+    fairUseUnlocked: activeIdsOf(state).includes("sony-universal"),
     strikeLimit: STRIKE_LIMIT,
     totalLevels: LEVELS.length,
   };

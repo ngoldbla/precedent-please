@@ -13,7 +13,11 @@ function activeDuring(i: number): string[] {
   return [...permanentBefore(i), LEVELS[i].workingPrecedentId];
 }
 
-/** The intended correct stamp for every case, under its own level's active rulebook. */
+/**
+ * The intended correct stamp for the six built-in levels, under each level's active
+ * rulebook. Master-pool cases instead carry their own `intendedRuling` (the
+ * machine-checked answer key, docs/CASE_FACTORY.md §5); `intendedFor` prefers that.
+ */
 const ANSWER_KEY: Record<string, Ruling> = {
   "L1-S1": "DISMISS", "L1-S2": "INFRINGES", "L1-S3": "DISMISS", "L1-BOSS": "DISMISS",
   "L2-S1": "DISMISS", "L2-S2": "INFRINGES", "L2-S3": "DISMISS", "L2-BOSS": "DISMISS",
@@ -22,6 +26,36 @@ const ANSWER_KEY: Record<string, Ruling> = {
   "L5-S1": "FAIR_USE", "L5-S2": "INFRINGES", "L5-S3": "FAIR_USE", "L5-BOSS": "FAIR_USE",
   "L6-S1": "INFRINGES", "L6-S2": "FAIR_USE", "L6-S3": "INFRINGES", "L6-BOSS": "INFRINGES",
 };
+
+/** The intended stamp for a case: its own `intendedRuling`, else the built-in key. */
+function intendedFor(c: Case): Ruling | undefined {
+  return c.intendedRuling ?? ANSWER_KEY[c.id];
+}
+
+/** The number of built-in levels; levels at or after this index are generated masters. */
+const BUILTIN_LEVEL_COUNT = 6;
+/** Floor for a master pool (docs/CASE_FACTORY.md §7 target is ~50). */
+const MASTER_POOL_FLOOR = 40;
+
+/** The valid factor-chip keys a `decisiveFactorKeys` entry may reference. */
+const CHIP_KEYS = new Set([
+  "purpose.commercial", "purpose.transformative",
+  "nature.creative", "nature.unpublished",
+  "amount.substantial", "amount.heart",
+  "market.substitutes",
+]);
+
+/** Whether any threshold ("DISMISS discrepancy") predicate is tripped on a case. */
+function hasThresholdGate(c: Case): boolean {
+  return (
+    !c.copyrightable ||
+    c.inPublicDomain ||
+    !c.ownershipValid ||
+    c.accusedPredatesOriginal ||
+    c.wrongBodyOfLaw ||
+    (c.registration !== undefined && !c.registration.valid)
+  );
+}
 
 describe("resolveRuling — ordered flips (the growing rulebook)", () => {
   it("returns the baseline ruling when no flip precedent is active", () => {
@@ -55,9 +89,11 @@ describe("evaluate — grading a stamp", () => {
     LEVELS.forEach((lvl, i) => {
       const active = activeDuring(i);
       for (const c of [...lvl.synopses, lvl.boss]) {
-        const want = ANSWER_KEY[c.id];
-        expect(want, `answer key missing ${c.id}`).toBeDefined();
-        expect(evaluate(want, c, active, PRECEDENT_BY_ID).outcome, `${c.id} should be upheld`).toBe("correct");
+        const want = intendedFor(c);
+        expect(want, `no intended ruling for ${c.id}`).toBeDefined();
+        // The skeleton (baselineRuling + flips) must actually grade to the intent.
+        expect(resolveRuling(c, active), `${c.id} resolves to its intended ruling`).toBe(want);
+        expect(evaluate(want!, c, active, PRECEDENT_BY_ID).outcome, `${c.id} should be upheld`).toBe("correct");
       }
     });
   });
@@ -154,5 +190,49 @@ describe("content integrity — the authored campaign is self-consistent", () =>
         expect(explainRuling(c, ruling, active, PRECEDENT_BY_ID).length, c.id).toBeGreaterThan(0);
       }
     });
+  });
+
+  it("a tripped threshold gate always resolves to DISMISS (predicates beat the factors)", () => {
+    LEVELS.forEach((lvl, i) => {
+      const active = activeDuring(i);
+      for (const c of [...lvl.synopses, lvl.boss]) {
+        if (hasThresholdGate(c)) {
+          expect(resolveRuling(c, active), `${c.id} trips a DISMISS gate but resolves otherwise`).toBe("DISMISS");
+        }
+      }
+    });
+  });
+
+  it("every decisiveFactorKeys entry names a real factor chip", () => {
+    for (const c of CASES) {
+      for (const k of c.decisiveFactorKeys ?? []) {
+        expect(CHIP_KEYS.has(k), `${c.id} decisive key ${k}`).toBe(true);
+      }
+    }
+  });
+
+  // ---- Generated master pools (docs/CASE_FACTORY.md §5–§7) ----
+  const masterLevels = LEVELS.slice(BUILTIN_LEVEL_COUNT);
+
+  it("every generated master-pool case carries an intendedRuling answer key", () => {
+    for (const lvl of masterLevels) {
+      for (const c of [...lvl.synopses, lvl.boss]) {
+        expect(c.intendedRuling, `${c.id} (master pool) must declare intendedRuling`).toBeDefined();
+      }
+    }
+  });
+
+  it("every master pool is a substantial draw pool", () => {
+    for (const lvl of masterLevels) {
+      expect(lvl.synopses.length, `${lvl.id} pool size`).toBeGreaterThanOrEqual(MASTER_POOL_FLOOR);
+    }
+  });
+
+  it("every master level canonizes a master precedent placed after the six built-ins", () => {
+    for (const lvl of masterLevels) {
+      const p = PRECEDENT_BY_ID[lvl.canonizes];
+      expect(p, `${lvl.id} precedent exists`).toBeDefined();
+      expect(p.baseline, `${lvl.id} canonizes a non-baseline rule`).toBe(false);
+    }
   });
 });

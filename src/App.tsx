@@ -152,7 +152,7 @@ export default function App() {
             <section className="done" aria-label="Career complete">
               <h1>The rulebook is written</h1>
               <p className="done__line">
-                Six doctrines settled · {state.totalUpheld} upheld · {state.totalReversed} reversed on appeal.
+                {totalLevels} doctrines settled · {state.totalUpheld} upheld · {state.totalReversed} reversed on appeal.
               </p>
               <p className="done__flavor">
                 Every precedent you set is permanent now. Somewhere, the next examiner inherits the
