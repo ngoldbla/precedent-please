@@ -6,24 +6,27 @@
  * strike is booked on the stamp, not on Proceed (README P1).
  */
 
-import type { Ruling } from "../engine/types";
+import type { Regime, Ruling } from "../engine/types";
 import type { Verdict } from "../engine/evaluate";
-
-const PRETTY: Record<Ruling, string> = { INFRINGES: "Infringes", FAIR_USE: "Fair use", DISMISS: "Dismiss" };
+import { regimeOf } from "../engine/regimes";
 
 export function ResultStrip({
   result,
+  regime,
   strikes,
   strikeLimit,
   nextLabel,
   onProceed,
 }: {
   result: Verdict & { stamp: Ruling };
+  /** The regime of the case just decided — labels the stamps in its vocabulary. */
+  regime?: Regime;
   strikes: number;
   strikeLimit: number;
   nextLabel: string;
   onProceed: () => void;
 }) {
+  const face = (r: Ruling) => regimeOf(regime).stamps[r].label;
   const correct = result.outcome === "correct";
   const left = strikeLimit - strikes;
   const strikeNote = strikes >= strikeLimit
@@ -37,8 +40,8 @@ export function ResultStrip({
         <div className="result__tx">
           <div className="result__v">
             {correct
-              ? `Upheld — you stamped ${PRETTY[result.stamp]}.`
-              : `Reversed on appeal — the correct stamp was ${PRETTY[result.correctRuling]}.`}
+              ? `Upheld — you stamped ${face(result.stamp)}.`
+              : `Reversed on appeal — the correct stamp was ${face(result.correctRuling)}.`}
           </div>
           <div className="result__r">
             {result.reason}

@@ -15,6 +15,8 @@
 
 import type { Case } from "../engine/types";
 import { chipsFor, chipLabel, type Terminology } from "../engine/factors";
+import { trippedGate } from "../engine/evaluate";
+import { regimeOf } from "../engine/regimes";
 
 /** A row in the desk's evidence list. `yes` drives the red(YES)/green(NO) outline. */
 export interface DeskChip {
@@ -35,21 +37,16 @@ export interface DeskEvidence {
 
 type Bilingual = { casual: string; authentic: string };
 
-/** The threshold predicate that decides a DISMISS case, phrased as a yes/no chip. */
+/**
+ * The threshold predicate that decides a DISMISS case, phrased as a yes/no chip in the
+ * case's regime vocabulary. Uses the same `trippedGate` the grader uses, so the chip
+ * and the reversal reason always name the same gate.
+ */
 function thresholdChip(c: Case): Bilingual | null {
-  if (!c.copyrightable)
-    return { casual: "A method or blank form, not real expression?", authentic: "Idea / method, not expression (§102b)" };
-  if (c.inPublicDomain)
-    return { casual: "Copyright term already expired?", authentic: "Term expired — public domain (§302)" };
-  if (!c.ownershipValid)
-    return { casual: "Broken chain of title — wrong owner?", authentic: "Ownership / standing defective" };
-  if (c.accusedPredatesOriginal)
-    return { casual: "The accused work was made first?", authentic: "Independent creation — accused predates" };
-  if (c.wrongBodyOfLaw)
-    return { casual: "Really a brand / trademark dispute?", authentic: "Trademark — wrong body of law" };
-  if (c.registration && !c.registration.valid)
-    return { casual: "Registration seal forged?", authentic: "Registration invalid on its face" };
-  return null;
+  const gate = trippedGate(c);
+  if (!gate) return null;
+  const { casual, authentic } = regimeOf(c.regime).thresholds[gate];
+  return { casual, authentic };
 }
 
 /** A doctrine that decides a case but isn't one of the seven §107 factors. */
@@ -73,9 +70,11 @@ export function deskEvidence(c: Case, term: Terminology): DeskEvidence {
     return { chips: [{ key: "doctrine", label: pick(doctrine), yes: true, deciding: true, muted: false }], count: 1 };
   }
 
-  // 3 — a merits case: the factor chips, emphasising the ones that decide it.
+  // 3 — a merits case: the factor chips, emphasising the ones that decide it. Copyright
+  // cases derive them from `factors`; a cross-IP regime authors `factorChips` directly.
   const decisive = c.decisiveFactorKeys;
-  const chips: DeskChip[] = chipsFor(c.factors).map((chip) => {
+  const specChips = c.factorChips ?? (c.factors ? chipsFor(c.factors) : []);
+  const chips: DeskChip[] = specChips.map((chip) => {
     const deciding = !!decisive?.includes(chip.key);
     return {
       key: chip.key,

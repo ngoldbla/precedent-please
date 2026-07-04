@@ -11,6 +11,7 @@
  */
 
 import type { Case, Precedent, Ruling } from "./types";
+import { regimeOf, GATE_ORDER, type Gate } from "./regimes";
 
 export type Verdict = {
   outcome: "correct" | "reversed";
@@ -37,18 +38,34 @@ export function resolveRuling(c: Case, activePrecedentIds: readonly string[]): R
 }
 
 /**
- * Which threshold ("DISMISS discrepancy") predicate, if any, decides this case.
- * These are the always-in-force grammar rules (public domain, forged seal, …) and
- * take priority over the four factors (DESIGN.md §2 table).
+ * The threshold ("DISMISS discrepancy") gate, if any, that decides this case — the
+ * first tripped predicate in the fixed priority order (DESIGN.md §2 table). These are
+ * the always-in-force grammar rules (public domain, forged seal, …) and take priority
+ * over the merits factors. Shared with the desk so the reason and the chip agree.
  */
-function thresholdReason(c: Case): string | null {
-  if (!c.copyrightable) return "Not copyrightable — this is an idea, method, or blank form, not protected expression.";
-  if (c.inPublicDomain) return "The copyright term has expired. This work is in the public domain — free to use.";
-  if (!c.ownershipValid) return "Broken chain of title — the plaintiff does not actually own this right.";
-  if (c.accusedPredatesOriginal) return "The accused work predates the 'original.' No copying is possible — independent creation.";
-  if (c.wrongBodyOfLaw) return "Wrong body of law — this is a trademark/patent complaint, not copyright.";
-  if (c.registration && !c.registration.valid) return "The registration certificate is forged or invalid on its face.";
+export function trippedGate(c: Case): Gate | null {
+  for (const gate of GATE_ORDER) {
+    if (gateTripped(c, gate)) return gate;
+  }
   return null;
+}
+
+/** Whether a single gate's boolean is tripped on a case (the 1:1 gate ↔ predicate map). */
+function gateTripped(c: Case, gate: Gate): boolean {
+  switch (gate) {
+    case "protectability": return !c.copyrightable;
+    case "validity": return c.inPublicDomain;
+    case "ownership": return !c.ownershipValid;
+    case "priority": return c.accusedPredatesOriginal;
+    case "venue": return c.wrongBodyOfLaw;
+    case "registration": return c.registration !== undefined && !c.registration.valid;
+  }
+}
+
+/** The plain-language reason for the tripped gate, in this case's regime vocabulary. */
+function thresholdReason(c: Case): string | null {
+  const gate = trippedGate(c);
+  return gate ? regimeOf(c.regime).thresholds[gate].reason : null;
 }
 
 /** Trim a Rulebook page's plain statement down to a one-line holding for the reason. */
@@ -82,20 +99,22 @@ export function explainRuling(
   const p = controlling && precedents ? precedents[controlling] : undefined;
   if (p) return holdingOf(p);
 
-  // Fallbacks derived from the factors, if no precedent lookup was provided.
+  // Fallbacks derived from the copyright factors, if no precedent lookup was provided.
+  // Cross-IP cases carry a controlling precedent (handled above), so they never reach
+  // here; `c.factors` is therefore guarded for the (copyright-only) fallback path.
   if (ruling === "FAIR_USE") {
-    if (c.factors.purpose.transformative) {
+    if (c.factors?.purpose.transformative) {
       return "The use is transformative — it changes the meaning of the original — and a fair-use defense controls.";
     }
     return "A fair-use defense controls on these facts.";
   }
   if (ruling === "INFRINGES") {
-    if (c.factors.amount.heart && c.factors.nature.unpublished) {
+    if (c.factors?.amount.heart && c.factors.nature.unpublished) {
       return "Copied the heart of an unpublished work — no defense holds. INFRINGES.";
     }
     return "Protected expression was copied and no defense holds. INFRINGES.";
   }
-  return "No valid copyright claim controls.";
+  return "No valid claim controls.";
 }
 
 /**

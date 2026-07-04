@@ -1,22 +1,24 @@
 /**
  * The three stamps, pinned to the bottom of the locked screen (DESIGN.md §1, §11;
- * handoff §4). Flat Carbon squares — Infringes (error red), Dismiss (charcoal ink),
- * Fair Use (success green): a documented semantic-colour exception to Carbon's one
+ * handoff §4). Flat Carbon squares — liable (error red), Dismiss (charcoal ink),
+ * defense (success green): a documented semantic-colour exception to Carbon's one
  * accent (handoff §8). A synthesized "ka-chunk" (Web Audio, no asset) sells the slam.
  *
- * Fair Use is LOCKED until Docket 3 (Sony), when it can first be correct — until then
- * it shows "Unlocks in Docket 3" and can't be pressed (README P0). Every stamp is
- * disabled while a result is showing.
+ * The three slots (`INFRINGES / DISMISS / FAIR_USE`) keep their colours, but their
+ * FACES come from the active case's regime (`regimes.ts`): copyright shows
+ * Infringes / Dismiss / Fair use, patent shows Infringes / Invalid / Non-infringing, etc.
+ *
+ * The defense (FAIR_USE) slot is LOCKED until its regime's `defenseUnlockedBy` precedent
+ * is active — copyright locks it until Docket 3 (Sony); the cross-IP regimes leave it
+ * open. Every stamp is disabled while a result is showing.
  */
 
 import { useRef } from "react";
 import type { Ruling } from "../engine/types";
+import type { RegimeSpec } from "../engine/regimes";
 
-const STAMPS: { ruling: Ruling; label: string; hint: string }[] = [
-  { ruling: "INFRINGES", label: "Infringes", hint: "Copying + no defense holds" },
-  { ruling: "DISMISS", label: "Dismiss", hint: "No valid claim at all" },
-  { ruling: "FAIR_USE", label: "Fair use", hint: "Copying, but a defense controls" },
-];
+/** The fixed slot order on the bar (liable · dismiss · defense) — stable across regimes. */
+const SLOT_ORDER: readonly Ruling[] = ["INFRINGES", "DISMISS", "FAIR_USE"];
 
 /** Synthesize a percussive thunk — no audio asset needed (DESIGN.md §10). */
 function useThunk() {
@@ -46,33 +48,42 @@ function useThunk() {
 
 export function StampBar({
   disabled,
-  fairUseUnlocked,
+  spec,
+  defenseUnlocked,
   onStamp,
 }: {
   disabled?: boolean;
-  fairUseUnlocked: boolean;
+  /** The active case's regime spec — supplies the three slot faces + defense lock. */
+  spec: RegimeSpec;
+  /** Whether the defense (FAIR_USE) slot is currently unlocked in this regime. */
+  defenseUnlocked: boolean;
   onStamp: (r: Ruling) => void;
 }) {
   const thunk = useThunk();
   return (
     <div className="stampbar" role="group" aria-label="Stamps">
-      {STAMPS.map((s) => {
-        const locked = s.ruling === "FAIR_USE" && !fairUseUnlocked;
+      {SLOT_ORDER.map((slot) => {
+        const face = spec.stamps[slot];
+        const locked = slot === "FAIR_USE" && spec.defenseUnlockedBy != null && !defenseUnlocked;
         return (
           <button
-            key={s.ruling}
+            key={slot}
             type="button"
-            className={`stamp stamp--${s.ruling.toLowerCase()}${locked ? " lock" : ""}`}
+            className={`stamp stamp--${slot.toLowerCase()}${locked ? " lock" : ""}`}
             disabled={disabled || locked}
             aria-disabled={disabled || locked}
             onClick={() => {
               if (locked || disabled) return;
               thunk();
-              onStamp(s.ruling);
+              onStamp(slot);
             }}
           >
-            <span className="v">{s.label}</span>
-            {locked ? <span className="locknote">Unlocks in Docket 3</span> : <span className="h">{s.hint}</span>}
+            <span className="v">{face.label}</span>
+            {locked ? (
+              <span className="locknote">{spec.defenseLockNote ?? "Locked"}</span>
+            ) : (
+              <span className="h">{face.hint}</span>
+            )}
           </button>
         );
       })}

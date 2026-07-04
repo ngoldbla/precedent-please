@@ -8,7 +8,7 @@
  * any shared file** — so masters can be generated in parallel and merged in any order.
  */
 
-import type { MasterModule } from "../authoring";
+import type { MasterModule, Precedent } from "../authoring";
 
 // Eager glob so the arrays are ready at module-eval time (same as a static import list),
 // but without an explicit, merge-conflicting barrel. Empty until master files land.
@@ -33,8 +33,26 @@ export const MASTER_MODULES: MasterModule[] = Object.entries(modules)
   })
   .sort((a, b) => a.chronoIndex - b.chronoIndex);
 
-/** The Rulebook pages the masters add, in chronological order. */
+/** The Rulebook pages the masters add (their canonized working rules), in chronological order. */
 export const MASTER_PRECEDENTS = MASTER_MODULES.map((m) => m.precedent);
+
+/**
+ * The baseline grammar pages cross-IP masters ship (docs/CASE_FACTORY.md §3a): each
+ * non-copyright regime's always-in-play anchor + threshold-gate pages. Deduped by id so a
+ * regime's grammar counts once even if several masters of that regime declare it.
+ */
+export const MASTER_BASELINE_PRECEDENTS = (() => {
+  const seen = new Set<string>();
+  const out: Precedent[] = [];
+  for (const m of MASTER_MODULES) {
+    for (const p of m.baselinePrecedents ?? []) {
+      if (seen.has(p.id)) continue;
+      seen.add(p.id);
+      out.push(p);
+    }
+  }
+  return out;
+})();
 
 /** The levels the masters add, in chronological order (appended after the six built-ins). */
 export const MASTER_LEVELS = MASTER_MODULES.map((m) => m.level);

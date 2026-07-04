@@ -23,6 +23,7 @@ import { useMemo, useReducer } from "react";
 import type { Case, Ruling } from "../engine/types";
 import { evaluate, type Verdict } from "../engine/evaluate";
 import type { Terminology } from "../engine/factors";
+import { regimeOf } from "../engine/regimes";
 import { LEVELS, CASE_BY_ID } from "../content/levels";
 import { BASELINE_PRECEDENT_IDS, PRECEDENT_BY_ID } from "../content/precedents";
 
@@ -171,14 +172,15 @@ export function currentCaseOf(state: CampaignState): Case | null {
  * whichever threshold predicate it turns on.
  */
 function precedentsInPlay(c: Case, workingPrecedentId: string): string[] {
-  const ids = ["R-COPYING", workingPrecedentId];
+  const spec = regimeOf(c.regime);
+  const ids = [spec.primaryRuleId, workingPrecedentId];
   if (c.controllingPrecedentId) ids.push(c.controllingPrecedentId);
-  if (!c.copyrightable) ids.push("baker-selden");
-  if (c.inPublicDomain) ids.push("R-TERM");
-  if (!c.ownershipValid) ids.push("R-OWNERSHIP");
-  if (c.accusedPredatesOriginal) ids.push("R-INDEPENDENT");
-  if (c.wrongBodyOfLaw) ids.push("R-VENUE");
-  if (c.registration && !c.registration.valid) ids.push("R-REGISTRATION");
+  if (!c.copyrightable) ids.push(spec.gateRuleId.protectability);
+  if (c.inPublicDomain) ids.push(spec.gateRuleId.validity);
+  if (!c.ownershipValid) ids.push(spec.gateRuleId.ownership);
+  if (c.accusedPredatesOriginal) ids.push(spec.gateRuleId.priority);
+  if (c.wrongBodyOfLaw) ids.push(spec.gateRuleId.venue);
+  if (c.registration && !c.registration.valid) ids.push(spec.gateRuleId.registration);
   return ids;
 }
 
@@ -326,18 +328,36 @@ export function useCampaign() {
   // The drilled count is the seeded draw, not the whole pool (docs/CASE_FACTORY.md §7).
   const synopsisCount = level ? drawnSynopsisIds(state.levelIndex).length : 0;
 
+  const activeIds = activeIdsOf(state);
+  // The stamp faces / defense lock follow the case on the desk, so the loop stays a
+  // single stamp bar across regimes (docs/CASE_FACTORY.md §3a, Option B).
+  const regimeSpec = regimeOf(currentCase?.regime);
+  const defenseUnlocked =
+    regimeSpec.defenseUnlockedBy == null || activeIds.includes(regimeSpec.defenseUnlockedBy);
+  // The division a rotation briefing announces when this level changes bodies of law.
+  const prevRegime = state.levelIndex > 0 ? LEVELS[state.levelIndex - 1]?.regime ?? "copyright" : undefined;
+  const rotatedInto =
+    level && (level.regime ?? "copyright") !== (prevRegime ?? "copyright") ? regimeSpec : null;
+
   return {
     state,
     actions,
     level,
     currentCase,
     showingBoss,
-    activeIds: activeIdsOf(state),
+    activeIds,
+    /** The active case's regime presentation spec (stamp faces, threshold phrasings, …). */
+    regimeSpec,
+    /** The new division to announce at a briefing, or null when the regime is unchanged. */
+    rotatedInto,
     mastery: { passed: state.passed.length, target: synopsisCount },
     /** For the HUD "Case n / m" readout (the boss is shown as "Boss"). */
     queuePosition: { index: Math.min(state.passed.length + 1, synopsisCount || 1), total: synopsisCount },
-    /** Fair Use is a live stamp only once Sony's Time-Shift Rule is in play (README P0). */
-    fairUseUnlocked: activeIdsOf(state).includes("sony-universal"),
+    /**
+     * The defense (FAIR_USE) slot is a live stamp only once the regime's unlocking rule is
+     * active — copyright waits for Sony's Time-Shift Rule; cross-IP regimes are open (README P0).
+     */
+    defenseUnlocked,
     strikeLimit: STRIKE_LIMIT,
     totalLevels: LEVELS.length,
   };

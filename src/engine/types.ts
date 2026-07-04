@@ -8,8 +8,27 @@
  * describes these same shapes in prose for case authors.
  */
 
-/** The three stamps the examiner can slam down (DESIGN.md §1). */
+/**
+ * The three stamps the examiner can slam down (DESIGN.md §1). These are also the
+ * three regime-agnostic outcome SLOTS: `INFRINGES` = the claim succeeds (liable),
+ * `FAIR_USE` = an affirmative defense controls, `DISMISS` = no valid claim at all.
+ * Each `Regime` gives these slots its own on-screen faces (see `regimes.ts`), but the
+ * grader (`resolveRuling`) only ever moves between these three values.
+ */
 export type Ruling = "INFRINGES" | "FAIR_USE" | "DISMISS";
+
+/**
+ * The body of law a case is decided under. Copyright is the original (and default)
+ * regime; the cross-IP regimes reuse the same three-slot grader with their own stamp
+ * faces, evidence chips, threshold phrasings, and Rulebook pages (docs/CASE_FACTORY.md
+ * §3a, Option B). Absent on a case/level/precedent means `"copyright"`.
+ */
+export type Regime =
+  | "copyright"
+  | "trademark"
+  | "patent"
+  | "trade-secret"
+  | "cfaa";
 
 /** Career eras — the chronological arc the Rulebook grows across (DESIGN.md §4). */
 export type Era =
@@ -35,6 +54,8 @@ export interface Precedent {
   /** Rulebook page title, e.g. "The Facts Rule". */
   title: string;
   era: Era;
+  /** The body of law this page belongs to (default `"copyright"`). Scopes the Rulebook. */
+  regime?: Regime;
   /** True for the Day-1 starting rulebook; false for precedents that unlock later. */
   baseline: boolean;
   /** Plain-language statement of the rule (casual mode). */
@@ -68,9 +89,31 @@ export interface Exhibit {
 }
 
 /**
+ * How a chip's YES/NO reads for the outcome: a YES either pushes toward a defense
+ * (the FAIR_USE slot) or toward liability (the INFRINGES slot). Regime-neutral so the
+ * copyright fair-use chips and the cross-IP chips share one vocabulary.
+ */
+export type ChipValence = "favors-defense" | "favors-liability";
+
+/**
+ * A pre-baked evidence chip a non-copyright regime supplies directly on a `Case`
+ * (`factorChips`), instead of the copyright `Factors` object that `chipsFor` walks.
+ * Same on-screen shape as a copyright factor chip; the regime authors the labels.
+ */
+export interface FactorChip {
+  /** Stable id, referenced by `decisiveFactorKeys`. */
+  key: string;
+  casual: string;
+  authentic: string;
+  valence: ChipValence;
+  value: boolean;
+}
+
+/**
  * The four fair-use factors (1976 Act §107), authored as booleans and surfaced
  * to the player as plain-language chips (DESIGN.md §3). Chip labels live in
- * `factors.ts` so the same data renders casual or authentic.
+ * `factors.ts` so the same data renders casual or authentic. Copyright cases carry
+ * this; cross-IP cases carry `factorChips` instead.
  */
 export interface Factors {
   /** Factor 1 — purpose & character. */
@@ -142,13 +185,25 @@ export interface Case {
   /** `PLAINTIFF v. DEFENDANT`. */
   caption: string;
   era: Era;
+  /**
+   * The body of law this case is decided under (default `"copyright"`). Drives the
+   * stamp faces, evidence-chip vocabulary, threshold phrasings, and Rulebook shown on
+   * the desk — never the grader, which only sees `baselineRuling` + `flips`.
+   */
+  regime?: Regime;
   /** Diegetic filing year (drives the date-checker vs. the term clock). */
   year: number;
   /** One-line plain-language framing shown at the top of the dossier. */
   summary: string;
 
   works: { original: Exhibit; accused: Exhibit };
-  factors: Factors;
+  /** The copyright fair-use factors (copyright cases). Cross-IP cases use `factorChips`. */
+  factors?: Factors;
+  /**
+   * Pre-baked evidence chips for a non-copyright regime (used instead of `factors`).
+   * `decisiveFactorKeys` marks which of these decide the case, exactly as for factors.
+   */
+  factorChips?: FactorChip[];
 
   // ---- Threshold ("DISMISS discrepancy") predicates (DESIGN.md §2 table) ----
   /** Is the asserted work copyrightable expression at all? (idea/method/blank form → false) */
@@ -232,6 +287,8 @@ export interface Level {
   id: string;
   title: string;
   era: Era;
+  /** The body of law this level is decided under (default `"copyright"`). */
+  regime?: Regime;
   /** The provisional working rule in force during this level (id into PRECEDENTS). */
   workingPrecedentId: string;
   /** The drill: fictional analogues graded under permanent + working rules. */

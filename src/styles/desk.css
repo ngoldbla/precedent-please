@@ -1004,6 +1004,15 @@ button {
 .sheetcard__tag--bad {
   color: var(--error);
 }
+.sheetcard__rotation {
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--success);
+  background: #eefaf1;
+  padding: 10px 12px;
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.45;
+}
 .sheetcard h3 {
   font-size: 22px;
   font-weight: 300;

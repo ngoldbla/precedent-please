@@ -9,11 +9,9 @@
 
 import { useEffect, useRef } from "react";
 import type { Terminology } from "../engine/factors";
-import type { Precedent } from "../engine/types";
+import type { Precedent, Regime } from "../engine/types";
 import { PRECEDENTS, PRECEDENT_BY_ID } from "../content/precedents";
-
-/** R-COPYING is always considered in play — it is the first rule the examiner holds. */
-const ALWAYS_IN_PLAY = "R-COPYING";
+import { regimeOf } from "../engine/regimes";
 
 export interface RulebookView {
   /** The provisional working rule for this docket (undefined once canonized). */
@@ -28,14 +26,25 @@ export interface RulebookView {
   total: number;
 }
 
-/** What the Rulebook shows right now — shared by the drawer and the rail-tab label. */
-export function rulebookView(permanent: string[], encountered: string[], workingId?: string): RulebookView {
+/**
+ * What the Rulebook shows right now — shared by the drawer and the rail-tab label.
+ * Scoped to the active case's `regime` so a cross-IP division shows only its own pages
+ * (and its own "always in play" anchor rule), never the whole cross-regime corpus.
+ */
+export function rulebookView(
+  permanent: string[],
+  encountered: string[],
+  workingId?: string,
+  regime?: Regime,
+): RulebookView {
+  const primaryRuleId = regimeOf(regime).primaryRuleId;
+  const inRegime = PRECEDENTS.filter((p) => (p.regime ?? "copyright") === (regime ?? "copyright"));
   const working = workingId && !permanent.includes(workingId) ? PRECEDENT_BY_ID[workingId] : undefined;
-  const rules = PRECEDENTS.filter(
-    (p) => permanent.includes(p.id) && (p.id === ALWAYS_IN_PLAY || encountered.includes(p.id)),
+  const rules = inRegime.filter(
+    (p) => permanent.includes(p.id) && (p.id === primaryRuleId || encountered.includes(p.id)),
   );
   const shownCount = rules.length + (working ? 1 : 0);
-  return { working, rules, shownCount, lockedCount: PRECEDENTS.length - shownCount, total: PRECEDENTS.length };
+  return { working, rules, shownCount, lockedCount: inRegime.length - shownCount, total: inRegime.length };
 }
 
 export function RulebookDrawer({
@@ -44,6 +53,7 @@ export function RulebookDrawer({
   permanent,
   encountered,
   workingId,
+  regime,
   term,
   citedId,
 }: {
@@ -52,12 +62,14 @@ export function RulebookDrawer({
   permanent: string[];
   encountered: string[];
   workingId?: string;
+  /** The active case's regime — scopes which Rulebook pages appear. */
+  regime?: Regime;
   term: Terminology;
   /** When set (via "check the cite"), scroll to and highlight this rule. */
   citedId?: string | null;
 }) {
   const bodyRef = useRef<HTMLDivElement>(null);
-  const { working, rules, shownCount, lockedCount, total } = rulebookView(permanent, encountered, workingId);
+  const { working, rules, shownCount, lockedCount, total } = rulebookView(permanent, encountered, workingId, regime);
   const text = (p: Precedent) => (term === "authentic" ? p.authenticText : p.plainText);
 
   // Scroll the cited rule into view when the drawer opens on a check-the-cite.
