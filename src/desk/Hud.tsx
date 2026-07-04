@@ -1,15 +1,26 @@
 /**
- * The HUD — a slim Carbon status bar pinned above the stage (handoff §4). Docket /
+ * The HUD — a slim Carbon status bar pinned above the stage (handoff §4). Division /
  * Case / Strikes / Pay, the casual↔authentic register switch, and a `?` that opens
- * the Rulebook. On mobile (≤672px, via CSS) the labels, the Docket stat, and the
- * register switch collapse away so it stays one line.
+ * the Rulebook. A thin five-segment division rail sits under the row, chaptering the
+ * 31-docket arc into the five bodies of law so progress reads as "chapter N of 5,"
+ * not a lone "docket 12 of 31." On mobile (≤672px, via CSS) the labels, the Division
+ * stat, and the register switch collapse away so the row stays one line.
  */
 
 import type { Terminology } from "../engine/factors";
+import type { DivisionStatus } from "../state/useCampaign";
+
+export interface DivisionHud {
+  name: string;
+  index: number;
+  count: number;
+  docketInDivision: number;
+  divisionSize: number;
+  rail: { name: string; status: DivisionStatus }[];
+}
 
 export function Hud({
-  docket,
-  totalLevels,
+  division,
   caseLabel,
   strikes,
   strikeLimit,
@@ -18,8 +29,7 @@ export function Hud({
   onTerm,
   onHelp,
 }: {
-  docket: number;
-  totalLevels: number;
+  division: DivisionHud;
   caseLabel: string;
   strikes: number;
   strikeLimit: number;
@@ -37,8 +47,10 @@ export function Hud({
         </div>
         <div className="hud__stats">
           <div className="stat" data-mob-hide>
-            <div className="n">{docket} / {totalLevels}</div>
-            <div className="l">Docket</div>
+            <div className="n">{division.name}</div>
+            <div className="l">
+              Docket {division.docketInDivision} of {division.divisionSize}
+            </div>
           </div>
           <div className="stat">
             <div className="n">{caseLabel}</div>
@@ -65,6 +77,23 @@ export function Hud({
         <button className="iconbtn" type="button" title="Open the Rulebook" aria-label="Open the Rulebook" onClick={onHelp}>
           ?
         </button>
+      </div>
+
+      <div
+        className="hud__rail"
+        role="img"
+        aria-label={`${division.name} Division — ${division.index + 1} of ${division.count}`}
+      >
+        {division.rail.map((seg) => (
+          <span key={seg.name} className={`railseg is-${seg.status}`} title={`${seg.name} Division`}>
+            {seg.status === "current" && (
+              <span
+                className="railseg__fill"
+                style={{ width: `${(division.docketInDivision / division.divisionSize) * 100}%` }}
+              />
+            )}
+          </span>
+        ))}
       </div>
     </div>
   );

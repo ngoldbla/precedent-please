@@ -227,6 +227,37 @@ button {
   background: var(--surface-1);
 }
 
+/* Division rail — five flat segments under the HUD row, one per body of law.
+   Chapters the 31-docket arc into "chapter N of 5" so early progress never reads
+   as a near-empty bar (onboarding motivation). Equal widths keep the five divisions
+   weighted the same on screen, regardless of how many dockets each holds. */
+.hud__rail {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  padding: 0 16px 5px;
+  background: var(--canvas);
+}
+.railseg {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  background: var(--surface-2); /* upcoming divisions */
+  overflow: hidden;
+}
+.railseg.is-done {
+  background: var(--primary); /* a division you've already settled */
+}
+.railseg.is-current {
+  background: #d0e2ff; /* Carbon blue-20 — the "you are here" track */
+}
+.railseg__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--primary); /* within-division progress */
+  transition: width 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
 /* ============ Stage — holds the case + drawers + result ============ */
 .stage {
   position: relative;
@@ -1165,7 +1196,13 @@ button {
   overflow-y: auto;
 }
 
-/* --- Beat 1: splash (a full-bleed clickable wordmark) --- */
+/* --- Beat 1: splash (a full-bleed clickable wordmark) ---
+   Art seam (public/art/README.md, key `title-bg`): the splash carries the
+   `frame--title-bg` class. Today it renders the vignette-over-charcoal below. To swap
+   in real art, add ONE layer to `.frame--title-bg` — no component change:
+     .frame--title-bg { background-image: url("/art/title-bg.png"); background-size: cover; background-position: center; }
+   The radial vignette here doubles as a legibility scrim so the wordmark stays
+   readable over whatever art lands. */
 .boot--splash {
   display: flex;
   flex-direction: column;
@@ -1181,8 +1218,24 @@ button {
   cursor: pointer;
   animation: bootFade 0.5s ease both;
 }
-.boot--splash:hover {
-  background: var(--inverse-canvas);
+.frame--title-bg {
+  background-color: var(--inverse-canvas);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+/* Vignette / legibility scrim, painted above any title-bg art via a pseudo-element so
+   the seam rule above only ever owns the image. */
+.frame--title-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 85% at 50% 42%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+}
+.boot--splash > * {
+  position: relative; /* keep the wordmark stack above the ::before scrim */
+  z-index: 1;
 }
 .boot__kicker {
   margin: 0;

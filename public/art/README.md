@@ -27,8 +27,13 @@ No component or logic changes are required — the art keys are the contract.
 
 ## Keys the prototype uses today
 
-`desk-bg` · `dossier-open` · `document-sheet` · `exhibit-frame` · `certificate` ·
-`rulebook-spread` · `slip-opinion` · `epilogue-bg` · `hud-plate`
+`title-bg` · `desk-bg` · `dossier-open` · `document-sheet` · `exhibit-frame` ·
+`certificate` · `rulebook-spread` · `slip-opinion` · `epilogue-bg` · `hud-plate`
+
+`title-bg` is wired on the cold-open splash (`src/desk/Welcome.tsx`, class
+`frame--title-bg`). It renders a vignette-over-charcoal today; drop `title-bg.png`
+here and add one `background-image` line to `.frame--title-bg` in `desk.css` to swap
+it in. The vignette doubles as a legibility scrim, so the wordmark stays readable.
 
 The remaining manifest keys (`folder-closed`, `casebook-*`, `stamp-base`,
 `note-slip`, `bribe-envelope`, …) land as later build-order streams (DESIGN.md §12)

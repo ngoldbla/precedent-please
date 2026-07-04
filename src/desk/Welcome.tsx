@@ -57,7 +57,7 @@ export function Welcome({ totalLevels, onEnter }: { totalLevels: number; onEnter
     return (
       <button
         type="button"
-        className="boot boot--splash"
+        className="boot boot--splash frame frame--title-bg"
         onClick={() => setStage("brief")}
         aria-label="Enter the Bureau"
       >
