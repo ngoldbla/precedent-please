@@ -16,7 +16,7 @@
  */
 
 import type { Precedent } from "../engine/types";
-import { MASTER_PRECEDENTS } from "./masters/registry";
+import { MASTER_PRECEDENTS, MASTER_BASELINE_PRECEDENTS } from "./masters/registry";
 
 export const PRECEDENTS: Precedent[] = [
   // ---------------------------------------------------------------------------
@@ -169,6 +169,14 @@ export const PRECEDENTS: Precedent[] = [
     realQuote: "The copying was so deliberate as to suggest that defendants … could nab the property of another.",
     narrows: ["campbell-acuff"],
   },
+
+  // ---------------------------------------------------------------------------
+  // Cross-IP baseline grammar — each non-copyright regime's always-in-play anchor +
+  // threshold-gate pages (`baseline: true`), shipped from inside its master file and
+  // collected by the registry (docs/CASE_FACTORY.md §3a). These are permanent day-one;
+  // the Rulebook only *shows* the pages of the division on the desk.
+  // ---------------------------------------------------------------------------
+  ...MASTER_BASELINE_PRECEDENTS,
 
   // ---------------------------------------------------------------------------
   // Master precedents — the chronological arc beyond the six built-ins. Each lives

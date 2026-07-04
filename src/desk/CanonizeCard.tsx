@@ -8,8 +8,7 @@
 import type { Level, Ruling } from "../engine/types";
 import type { Verdict } from "../engine/evaluate";
 import { PRECEDENT_BY_ID } from "../content/precedents";
-
-const PRETTY: Record<Ruling, string> = { INFRINGES: "Infringes", FAIR_USE: "Fair use", DISMISS: "Dismiss" };
+import { regimeOf } from "../engine/regimes";
 
 export function CanonizeCard({
   level,
@@ -25,12 +24,13 @@ export function CanonizeCard({
   const p = PRECEDENT_BY_ID[level.canonizes];
   const narrowed = (p.narrows ?? []).map((id) => PRECEDENT_BY_ID[id]?.title).filter(Boolean);
   const boss = level.boss;
+  const stampFace = regimeOf(level.regime).stamps[result.stamp].label;
 
   return (
     <section className="sheetcard sheetcard--accent" aria-label="Precedent canonized">
       <span className="sheetcard__tag">PRECEDENT SET</span>
       <p className="ruletext">
-        You stamped <strong>{PRETTY[result.stamp]}</strong> — and it holds. The working rule is now
+        You stamped <strong>{stampFace}</strong> — and it holds. The working rule is now
         permanent law.
       </p>
 

@@ -33,7 +33,9 @@ export default function App() {
     currentCase,
     showingBoss,
     queuePosition,
-    fairUseUnlocked,
+    regimeSpec,
+    rotatedInto,
+    defenseUnlocked,
     strikeLimit,
     totalLevels,
   } = useCampaign();
@@ -60,7 +62,7 @@ export default function App() {
     actions.proceed();
   };
 
-  const rbView = rulebookView(state.permanent, state.encountered, level?.workingPrecedentId);
+  const rbView = rulebookView(state.permanent, state.encountered, level?.workingPrecedentId, currentCase?.regime);
   const caseLabel = showingBoss ? "Boss" : `${queuePosition.index} / ${queuePosition.total}`;
   const docketNo = Math.min(state.levelIndex + 1, totalLevels);
   const graduated = phase === "graduated";
@@ -106,6 +108,7 @@ export default function App() {
           {phase === "result" && state.lastVerdict && (
             <ResultStrip
               result={state.lastVerdict}
+              regime={currentCase?.regime}
               strikes={state.strikes}
               strikeLimit={strikeLimit}
               nextLabel={state.inBoss ? "Re-argue ▸" : "Next case ▸"}
@@ -121,6 +124,7 @@ export default function App() {
             permanent={state.permanent}
             encountered={state.encountered}
             workingId={level?.workingPrecedentId}
+            regime={currentCase?.regime}
             term={state.term}
             citedId={citeTarget}
           />
@@ -133,6 +137,7 @@ export default function App() {
               level={level}
               levelNo={state.levelIndex + 1}
               totalLevels={totalLevels}
+              rotationDepartment={rotatedInto?.department ?? null}
               term={state.term}
               onProceed={proceed}
             />
@@ -167,7 +172,7 @@ export default function App() {
           )}
         </div>
 
-        <StampBar disabled={!canStamp} fairUseUnlocked={fairUseUnlocked} onStamp={actions.stamp} />
+        <StampBar disabled={!canStamp} spec={regimeSpec} defenseUnlocked={defenseUnlocked} onStamp={actions.stamp} />
       </div>
     </div>
   );

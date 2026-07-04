@@ -86,12 +86,18 @@ this. Only the **22 real cross-IP case studies** wait on §3a.
 > **Run-1 scope is settled: the 21 masters.** The one remaining open design decision is *how*
 > the engine should later handle cross-IP cases (§3a) — deferred, and not on the run-1 path.
 
-## 3a. Adapting the engine for cross-IP (deferred — not in run 1)
+## 3a. Adapting the engine for cross-IP (IMPLEMENTED — Option B)
 
-The engine models copyright: three stamps (`INFRINGES / FAIR_USE / DISMISS`) and the four
+> **Status:** done. Option **B** shipped: a regime-aware engine keeps the single three-slot
+> grader (`INFRINGES / FAIR_USE / DISMISS`) and drives the stamp faces, evidence chips,
+> threshold phrasings, and Rulebook pages per `Regime` from `src/engine/regimes.ts`. Copyright
+> plays identically (default regime). Four proof masters ship — trademark (Jack Daniel's, L22),
+> patent (Alice, L23), trade secret (Waymo, L24), CFAA (Van Buren, L25). See "How B was built"
+> below. The remaining ~18 cross-IP cases can now become masters using the same seam.
+
+The engine modeled copyright: three stamps (`INFRINGES / FAIR_USE / DISMISS`) and the four
 fair-use factors. Patent obviousness, trademark confusion, and trade-secret misappropriation
-don't fit that. Three directions, cheapest → most ambitious — a decision for a later session,
-recorded here so it isn't lost:
+don't fit that. Three directions were weighed, cheapest → most ambitious:
 
 - **A. Venue-only (no engine change).** Every non-copyright claim is DISMISS as wrong venue.
   Zero cost; already supported. Pedagogically shallow — the player never *reasons about* patent
@@ -108,6 +114,31 @@ recorded here so it isn't lost:
 Recommendation when the time comes: **B**, because it preserves the single-stamp loop and the
 deterministic-key model while letting the ~22 cross-IP cases become real masters. **A** is the
 fallback if cross-IP should stay a distractor gag.
+
+### How B was built (the shipped design)
+
+- **One grader, three SLOTS.** `Ruling` stays `INFRINGES / FAIR_USE / DISMISS` — now read as
+  liable / affirmative-defense / no-claim. `resolveRuling` is byte-for-byte unchanged; per the
+  locked framing, "invalid / no violation / not a secret / no mark" rides the **DISMISS** slot
+  and the FAIR_USE slot is a true defense (non-infringing, nominative use, independent development,
+  authorized access).
+- **`Regime` + registry.** `Case`/`Level`/`Precedent` gain an optional `regime` (default
+  `"copyright"`). `src/engine/regimes.ts` (`REGIMES`, `regimeOf`) supplies, per regime: the three
+  stamp faces, the six threshold-gate phrasings + which Rulebook page each gate opens
+  (`gateRuleId`), the `primaryRuleId` anchor, and the defense-slot lock (`defenseUnlockedBy` —
+  copyright waits for Sony; cross-IP is open).
+- **Factor chips generalize.** Copyright keeps `factors: Factors`; cross-IP cases author a generic
+  `factorChips: FactorChip[]` (regime vocabulary) via `mkChip` presets in their master file.
+- **Baseline grammar ships in the master.** A cross-IP master carries its regime's grammar in
+  `MasterModule.baselinePrecedents`; the registry collects them (`MASTER_BASELINE_PRECEDENTS`) into
+  the permanent rulebook. Every regime's grammar is permanent day-one; the Rulebook drawer only
+  *shows* the active regime's pages. This is grading-safe because **regimes never share flip ids**
+  — enforced by a regime-isolation test in `src/engine/evaluate.test.ts`.
+- **Rotation.** When a level changes body of law, the briefing announces the new Division; the
+  StampBar, evidence chips, Rulebook, and result labels all switch to that regime's vocabulary.
+- **Verification.** `evaluate.test.ts` grades every generated case to its `intendedRuling`, checks
+  regime isolation / registry completeness / rulebook scoping, and asserts the vocabulary reaches
+  the desk (`deskEvidence` / stamp faces). Copyright behavior is unchanged.
 
 ## 4. Chronological spine & compounding
 

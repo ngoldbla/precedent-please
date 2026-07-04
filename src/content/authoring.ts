@@ -12,7 +12,7 @@
  * generated pools render identically to the hand-authored campaign.
  */
 
-import type { Case, Factors, Level, Precedent, Registration, Ruling } from "../engine/types";
+import type { Case, ChipValence, FactorChip, Factors, Level, Precedent, Regime, Registration, Ruling } from "../engine/types";
 
 /** Clean threshold predicates — a real merits fight, no DISMISS gate. Spread onto a Case. */
 export const clean = {
@@ -22,6 +22,33 @@ export const clean = {
   accusedPredatesOriginal: false,
   wrongBodyOfLaw: false,
 } as const;
+
+/**
+ * Regime-neutral names for the three outcome slots (docs/CASE_FACTORY.md §3a). Cross-IP
+ * masters author `baselineRuling`/`flips`/`intendedRuling` against these so the intent
+ * reads in the regime's own terms (`SLOT.dismiss` = "Invalid" in patent, "No mark" in
+ * trademark, …) while the grader still moves between the three canonical `Ruling` values.
+ */
+export const SLOT = {
+  /** The claim succeeds — infringing / confusing / misappropriated / unauthorized. */
+  liable: "INFRINGES",
+  /** An affirmative defense controls — fair use / non-infringing / independent dev / authorized. */
+  defense: "FAIR_USE",
+  /** No valid claim at all — a threshold gate trips (invalid / not a secret / no violation / …). */
+  dismiss: "DISMISS",
+} as const satisfies Record<string, Ruling>;
+
+/** Tag a level / precedent / case with its body of law. Spread onto each, e.g. `...AS("patent")`. */
+export const AS = <R extends Regime>(regime: R) => ({ regime }) as const;
+
+/** Build one cross-IP evidence chip (the regime authors the labels; `key` is stable). */
+export const mkChip = (
+  key: string,
+  casual: string,
+  authentic: string,
+  valence: ChipValence,
+  value: boolean,
+): FactorChip => ({ key, casual, authentic, valence, value });
 
 /** A registration certificate exhibit. Pass `valid = false` for a forged-seal DISMISS. */
 export const reg = (
@@ -99,7 +126,14 @@ export interface MasterModule {
   precedent: Precedent;
   /** The level: `workingPrecedentId`/`canonizes` = `precedent.id`, a boss, and the drill pool. */
   level: Level;
+  /**
+   * A non-copyright master ships its regime's baseline grammar here (the always-in-play
+   * anchor + the six threshold-gate pages, docs/CASE_FACTORY.md §3a). The registry collects
+   * these into the permanent rulebook, so a cross-IP master stays a single self-contained
+   * file — no edit to `precedents.ts`. Copyright masters omit it (they reuse the built-in grammar).
+   */
+  baselinePrecedents?: Precedent[];
 }
 
 /** Re-exported for master authors so a module needs only one import. */
-export type { Case, Level, Precedent, Ruling, Factors, Registration };
+export type { Case, ChipValence, FactorChip, Level, Precedent, Regime, Ruling, Factors, Registration };

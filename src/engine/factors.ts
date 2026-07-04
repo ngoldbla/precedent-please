@@ -9,22 +9,22 @@
  *   - authentic → "Commercial purpose §107(1)" (settings toggle; the classroom mode)
  */
 
-import type { Factors } from "./types";
+import type { Factors, FactorChip } from "./types";
 
 export type Terminology = "casual" | "authentic";
 
-/** How a chip's boolean reads out loud, so YES/NO always means the intuitive thing. */
-export type ChipValence = "helps-fair-use" | "hurts-fair-use";
+/**
+ * How a chip's boolean reads out loud, so YES/NO always means the intuitive thing.
+ * The canonical definition lives in `types.ts` (shared with cross-IP `FactorChip`);
+ * re-exported here for the existing copyright call sites.
+ */
+export type { ChipValence } from "./types";
 
-export interface ChipSpec {
-  /** Dotted path into `Factors`, e.g. "purpose.commercial". */
-  key: string;
-  casual: string;
-  authentic: string;
-  /** Whether a YES answer pushes toward fair use or away from it. */
-  valence: ChipValence;
-  value: boolean;
-}
+/**
+ * A copyright fair-use chip derived from `Factors`. Identical in shape to the generic
+ * `FactorChip` (a cross-IP regime authors those directly), so both render the same way.
+ */
+export type ChipSpec = FactorChip;
 
 /**
  * The seven chips, in the order they read on the desk: the four factors, with
@@ -36,49 +36,49 @@ export function chipsFor(f: Factors): ChipSpec[] {
       key: "purpose.commercial",
       casual: "Made money from it?",
       authentic: "Commercial purpose (§107·1)",
-      valence: "hurts-fair-use",
+      valence: "favors-liability",
       value: f.purpose.commercial,
     },
     {
       key: "purpose.transformative",
       casual: "Changed its meaning?",
       authentic: "Transformative use (§107·1)",
-      valence: "helps-fair-use",
+      valence: "favors-defense",
       value: f.purpose.transformative,
     },
     {
       key: "nature.creative",
       casual: "Original was creative?",
       authentic: "Creative nature (§107·2)",
-      valence: "hurts-fair-use",
+      valence: "favors-liability",
       value: f.nature.creative,
     },
     {
       key: "nature.unpublished",
       casual: "Original still unpublished?",
       authentic: "Unpublished status (§107·2)",
-      valence: "hurts-fair-use",
+      valence: "favors-liability",
       value: f.nature.unpublished,
     },
     {
       key: "amount.substantial",
       casual: "Copied a lot?",
       authentic: "Amount & substantiality (§107·3)",
-      valence: "hurts-fair-use",
+      valence: "favors-liability",
       value: f.amount.substantial,
     },
     {
       key: "amount.heart",
       casual: "Copied the heart?",
       authentic: "The 'heart' of the work (§107·3)",
-      valence: "hurts-fair-use",
+      valence: "favors-liability",
       value: f.amount.heart,
     },
     {
       key: "market.substitutes",
       casual: "Replaces the original on the market?",
       authentic: "Market harm / substitution (§107·4)",
-      valence: "hurts-fair-use",
+      valence: "favors-liability",
       value: f.market.substitutes,
     },
   ];

@@ -47,11 +47,28 @@ real case is a bonus reveal at the boss, never a win requirement.
 
 ## The three stamps
 
-| Stamp | When correct |
+The engine has exactly three outcome **slots**. In copyright they read:
+
+| Slot (`Ruling`) | When correct |
 |---|---|
 | **INFRINGES** | Protected expression copied, no defense holds. |
 | **FAIR_USE** | Copying, but a defense controls (transformative / parody / private / factual). |
 | **DISMISS** | No valid claim — uncopyrightable, public domain, no ownership, accused predates, forged registration, or wrong venue. |
+
+**Cross-IP regimes reuse the same three slots with their own faces** (`src/engine/regimes.ts`).
+The slot is always liable / affirmative-defense / no-claim; only the label changes:
+
+| Regime | INFRINGES (liable) | FAIR_USE (defense) | DISMISS (no claim) |
+|---|---|---|---|
+| copyright | Infringes | Fair use | Dismiss |
+| trademark | Confusing | Nominative | No mark |
+| patent | Infringes | Non-infringing | Invalid |
+| trade-secret | Misappropriated | Fair means | Not secret |
+| cfaa | Unauthorized | Authorized | No violation |
+
+Set a case's `regime` (default `"copyright"`) and author `factorChips` (via `mkChip`) instead of
+`factors`; the six threshold predicates and the `baselineRuling`/`flips` skeleton work identically.
+See `docs/CASE_FACTORY.md §3a` and a cross-IP master (e.g. `masters/22-jack-daniels-vip.master.ts`).
 
 ---
 

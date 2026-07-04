@@ -1,8 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { evaluate, resolveRuling, explainRuling, controllingPrecedentId } from "./evaluate";
-import type { Case, Ruling } from "./types";
+import type { Case, Regime, Ruling } from "./types";
+import { REGIMES, regimeOf, GATE_ORDER } from "./regimes";
 import { LEVELS, CASE_BY_ID, CASES } from "../content/levels";
-import { BASELINE_PRECEDENT_IDS, PRECEDENT_BY_ID } from "../content/precedents";
+import { BASELINE_PRECEDENT_IDS, PRECEDENT_BY_ID, PRECEDENTS } from "../content/precedents";
+import { rulebookView } from "../desk/RulebookDrawer";
+import { deskEvidence } from "../desk/evidence";
+
+/** The regime a case/level/precedent is decided under (default copyright). */
+const regimeIdOf = (x: { regime?: Regime }): Regime => x.regime ?? "copyright";
 
 /** The permanent rulebook the player holds *entering* level index `i`. */
 function permanentBefore(i: number): string[] {
@@ -203,10 +209,12 @@ describe("content integrity — the authored campaign is self-consistent", () =>
     });
   });
 
-  it("every decisiveFactorKeys entry names a real factor chip", () => {
+  it("every decisiveFactorKeys entry names a real factor chip (copyright factors or regime factorChips)", () => {
     for (const c of CASES) {
+      // Cross-IP cases author chips directly; copyright cases derive them from `factors`.
+      const validKeys = c.factorChips ? new Set(c.factorChips.map((chip) => chip.key)) : CHIP_KEYS;
       for (const k of c.decisiveFactorKeys ?? []) {
-        expect(CHIP_KEYS.has(k), `${c.id} decisive key ${k}`).toBe(true);
+        expect(validKeys.has(k), `${c.id} decisive key ${k}`).toBe(true);
       }
     }
   });
@@ -233,6 +241,166 @@ describe("content integrity — the authored campaign is self-consistent", () =>
       const p = PRECEDENT_BY_ID[lvl.canonizes];
       expect(p, `${lvl.id} precedent exists`).toBeDefined();
       expect(p.baseline, `${lvl.id} canonizes a non-baseline rule`).toBe(false);
+    }
+  });
+});
+
+describe("regime framework — cross-IP is self-consistent (docs/CASE_FACTORY.md §3a)", () => {
+  /** Every regime actually used by a case or level in the shipped campaign. */
+  const usedRegimes = new Set<Regime>([
+    ...CASES.map(regimeIdOf),
+    ...LEVELS.map(regimeIdOf),
+  ]);
+
+  it("every regime in use has a complete registry entry (3 slots, 6 gates)", () => {
+    for (const regime of usedRegimes) {
+      const spec = REGIMES[regime];
+      expect(spec, `regime ${regime} has a registry entry`).toBeDefined();
+      for (const slot of ["INFRINGES", "FAIR_USE", "DISMISS"] as Ruling[]) {
+        expect(spec.stamps[slot]?.label, `${regime} slot ${slot} label`).toBeTruthy();
+        expect(spec.stamps[slot]?.hint, `${regime} slot ${slot} hint`).toBeTruthy();
+      }
+      for (const gate of GATE_ORDER) {
+        expect(spec.gateRuleId[gate], `${regime} gate ${gate} ruleId`).toBeTruthy();
+        expect(spec.thresholds[gate]?.reason, `${regime} gate ${gate} reason`).toBeTruthy();
+        expect(spec.thresholds[gate]?.casual, `${regime} gate ${gate} casual chip`).toBeTruthy();
+        expect(spec.thresholds[gate]?.authentic, `${regime} gate ${gate} authentic chip`).toBeTruthy();
+      }
+    }
+  });
+
+  it("every regime's primary / gate / unlock rule resolves to a same-regime precedent", () => {
+    for (const regime of usedRegimes) {
+      const spec = REGIMES[regime];
+      const ids = [spec.primaryRuleId, ...GATE_ORDER.map((g) => spec.gateRuleId[g])];
+      if (spec.defenseUnlockedBy) ids.push(spec.defenseUnlockedBy);
+      for (const id of ids) {
+        const p = PRECEDENT_BY_ID[id];
+        expect(p, `${regime} references precedent ${id}`).toBeDefined();
+        expect(regimeIdOf(p), `${regime} rule ${id} is same-regime`).toBe(regime);
+      }
+    }
+  });
+
+  it("regime isolation — a case only flips/cites/controls precedents of its own regime", () => {
+    // This is the guardrail that makes shipping every regime's grammar permanent safe:
+    // a copyright case can never flip on a patent rule, so extra active ids are inert.
+    for (const c of CASES) {
+      const regime = regimeIdOf(c);
+      const refs = [
+        ...(c.flips ?? []).map((f) => f.precedentId),
+        c.controllingPrecedentId,
+        c.claim.citedPrecedentId,
+      ].filter((id): id is string => !!id);
+      for (const id of refs) {
+        const p = PRECEDENT_BY_ID[id];
+        expect(p, `${c.id} references ${id}`).toBeDefined();
+        expect(regimeIdOf(p), `${c.id} (regime ${regime}) references off-regime rule ${id}`).toBe(regime);
+      }
+    }
+  });
+
+  it("case / level / canonized-precedent regimes agree within a level", () => {
+    for (const lvl of LEVELS) {
+      const regime = regimeIdOf(lvl);
+      for (const c of [...lvl.synopses, lvl.boss]) {
+        expect(regimeIdOf(c), `${c.id} regime matches ${lvl.id}`).toBe(regime);
+      }
+      expect(regimeIdOf(PRECEDENT_BY_ID[lvl.canonizes]), `${lvl.id} canonizes a same-regime rule`).toBe(regime);
+    }
+  });
+
+  it("the Rulebook shows only the active regime's pages", () => {
+    // With every page encountered + permanent, a level's view is still scoped to its regime.
+    const allIds = PRECEDENTS.map((p) => p.id);
+    for (const lvl of LEVELS) {
+      const regime = regimeIdOf(lvl);
+      const view = rulebookView(allIds, allIds, lvl.workingPrecedentId, lvl.regime);
+      expect(view.total, `${lvl.id} rulebook total = its regime's page count`).toBe(
+        PRECEDENTS.filter((p) => regimeIdOf(p) === regime).length,
+      );
+      for (const r of view.rules) {
+        expect(regimeIdOf(r), `${lvl.id} rulebook page ${r.id} is same-regime`).toBe(regime);
+      }
+    }
+  });
+
+  it("a tripped gate resolves to DISMISS in every regime (predicates beat the merits)", () => {
+    LEVELS.forEach((lvl, i) => {
+      const active = activeDuring(i);
+      for (const c of [...lvl.synopses, lvl.boss]) {
+        if (hasThresholdGate(c)) {
+          expect(resolveRuling(c, active), `${c.id} trips a gate but resolves otherwise`).toBe("DISMISS");
+        }
+      }
+    });
+  });
+
+  it("the defense-slot lock only applies where a regime declares one", () => {
+    for (const regime of usedRegimes) {
+      const spec = regimeOf(regime);
+      // Copyright locks the defense slot until Sony; the cross-IP regimes leave it open.
+      if (regime === "copyright") expect(spec.defenseUnlockedBy).toBeTruthy();
+      else expect(spec.defenseUnlockedBy, `${regime} leaves the defense slot open`).toBeUndefined();
+    }
+  });
+});
+
+describe("regime presentation — the vocabulary actually reaches the desk", () => {
+  /** Find the level index of a level by id (for `activeDuring`). */
+  const indexOf = (id: string) => LEVELS.findIndex((l) => l.id === id);
+
+  // One boss per cross-IP regime + the distinctive face its DISMISS slot should show.
+  const cases: { level: string; regime: Regime; liable: string; defense: string; dismiss: string }[] = [
+    { level: "L22", regime: "trademark", liable: "Confusing", defense: "Nominative", dismiss: "No mark" },
+    { level: "L23", regime: "patent", liable: "Infringes", defense: "Non-infringing", dismiss: "Invalid" },
+    { level: "L24", regime: "trade-secret", liable: "Misappropriated", defense: "Fair means", dismiss: "Not secret" },
+    { level: "L25", regime: "cfaa", liable: "Unauthorized", defense: "Authorized", dismiss: "No violation" },
+  ];
+
+  it("each cross-IP boss shows its regime's stamp faces, not copyright's", () => {
+    for (const c of cases) {
+      const boss = LEVELS[indexOf(c.level)].boss;
+      const spec = regimeOf(boss.regime);
+      expect(spec.stamps.INFRINGES.label, `${c.level} liable face`).toBe(c.liable);
+      expect(spec.stamps.FAIR_USE.label, `${c.level} defense face`).toBe(c.defense);
+      expect(spec.stamps.DISMISS.label, `${c.level} dismiss face`).toBe(c.dismiss);
+    }
+  });
+
+  it("a merits cross-IP case surfaces its regime's evidence chips (not copyright factors)", () => {
+    for (const c of cases) {
+      const boss = LEVELS[indexOf(c.level)].boss;
+      const ev = deskEvidence(boss, "casual");
+      // Every rendered chip key belongs to the case's authored factorChips (regime vocabulary).
+      const authored = new Set((boss.factorChips ?? []).map((chip) => chip.key));
+      expect(ev.chips.length, `${c.level} renders chips`).toBeGreaterThan(0);
+      for (const chip of ev.chips) {
+        expect(authored.has(chip.key), `${c.level} chip ${chip.key} is a regime chip`).toBe(true);
+      }
+    }
+  });
+
+  it("a cross-IP threshold case surfaces its regime's threshold chip + reason", () => {
+    // The first synopsis that trips a gate in each cross-IP pool reads in regime language.
+    for (const c of cases) {
+      const lvl = LEVELS[indexOf(c.level)];
+      const gated = lvl.synopses.find((s) => hasThresholdGate(s));
+      expect(gated, `${c.level} has a threshold distractor`).toBeDefined();
+      const ev = deskEvidence(gated!, "authentic");
+      expect(ev.chips[0]?.label, `${c.level} threshold chip renders`).toBeTruthy();
+      // The reversal reason is drawn from the regime's threshold phrasings.
+      const reason = explainRuling(gated!, "DISMISS", activeDuring(indexOf(c.level)), PRECEDENT_BY_ID);
+      expect(reason.length, `${c.level} threshold reason`).toBeGreaterThan(0);
+    }
+  });
+
+  it("each cross-IP boss grades correctly under its level's active rulebook", () => {
+    for (const c of cases) {
+      const i = indexOf(c.level);
+      const boss = LEVELS[i].boss;
+      const v = evaluate(boss.intendedRuling!, boss, activeDuring(i), PRECEDENT_BY_ID);
+      expect(v.outcome, `${c.level} boss upheld on intended stamp`).toBe("correct");
     }
   });
 });

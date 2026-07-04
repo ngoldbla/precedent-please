@@ -12,12 +12,15 @@ export function BriefingCard({
   level,
   levelNo,
   totalLevels,
+  rotationDepartment,
   term,
   onProceed,
 }: {
   level: Level;
   levelNo: number;
   totalLevels: number;
+  /** When set, this docket opens a new IP division — announce the transfer. */
+  rotationDepartment?: string | null;
   term: Terminology;
   onProceed: () => void;
 }) {
@@ -25,6 +28,12 @@ export function BriefingCard({
   return (
     <section className="sheetcard sheetcard--accent" aria-label="Docket briefing">
       <span className="sheetcard__tag">DOCKET {levelNo} / {totalLevels}</span>
+      {rotationDepartment && (
+        <p className="sheetcard__rotation">
+          You are transferred to the <strong>{rotationDepartment}</strong>. New stamps, a new rulebook —
+          the same bench.
+        </p>
+      )}
       <h3>{level.title}</h3>
       <p>
         A working rule is in effect for today&apos;s docket. Master it across the cases on your desk —
