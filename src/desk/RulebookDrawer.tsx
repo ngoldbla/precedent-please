@@ -72,6 +72,12 @@ export function RulebookDrawer({
   const { working, rules, shownCount, lockedCount, total } = rulebookView(permanent, encountered, workingId, regime);
   const text = (p: Precedent) => (term === "authentic" ? p.authenticText : p.plainText);
 
+  // The cited rule may be out-of-regime or not-yet-encountered, so it wouldn't appear in
+  // the progressive list — surface it explicitly so "check the cite" always has a target
+  // to scroll to and highlight, rather than silently landing on the working rule.
+  const alreadyShown = citedId != null && (working?.id === citedId || rules.some((p) => p.id === citedId));
+  const citedExtra = citedId && !alreadyShown ? PRECEDENT_BY_ID[citedId] : undefined;
+
   // Scroll the cited rule into view when the drawer opens on a check-the-cite.
   useEffect(() => {
     if (!open || !citedId) return;
@@ -92,6 +98,17 @@ export function RulebookDrawer({
           Rules appear as cases put them in play. Master this docket to make the working rule permanent —
           and reveal the real case behind it.
         </div>
+
+        {citedExtra && (
+          <div className="rule rule--cited" data-rule-id={citedExtra.id}>
+            <div className="rule__hd">
+              <span className="rule__nm">{citedExtra.title}</span>
+              <span className="rule__tag cited">Cited</span>
+            </div>
+            <p className="rule__tx">{text(citedExtra)}</p>
+            {term === "authentic" && citedExtra.realCase && <cite className="rule__cite">{citedExtra.realCase}</cite>}
+          </div>
+        )}
 
         {working && (
           <div className={`rule rule--working${citedId === working.id ? " rule--cited" : ""}`} data-rule-id={working.id}>

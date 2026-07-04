@@ -783,7 +783,7 @@ const synopses: Case[] = [
 
 const boss: Case = {
   id: "L20-BOSS",
-  caption: "Oracle America v. Google",
+  caption: "Google LLC v. Oracle America — Fair Use",
   era: ERA,
   year: 2240,
   summary:

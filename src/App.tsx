@@ -130,7 +130,7 @@ export default function App() {
           {currentCase && !graduated && (
             <>
               <button className="railtab" type="button" onClick={() => openDrawer("rb")} aria-label="Open the Rulebook">
-                Rulebook <span className="c">· {rbView.shownCount} of {rbView.total}</span>
+                <span className="ic" aria-hidden>▤</span> Rulebook <span className="c">· {rbView.shownCount} of {rbView.total}</span>
               </button>
               <button className="sheetbar" type="button" onClick={() => openDrawer("rb")}>
                 Rulebook<span className="c">{rbView.shownCount} of {rbView.total} in play</span><span className="ar">▲</span>
