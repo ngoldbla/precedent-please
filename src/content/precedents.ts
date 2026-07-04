@@ -16,6 +16,7 @@
  */
 
 import type { Precedent } from "../engine/types";
+import { MASTER_PRECEDENTS } from "./masters/registry";
 
 export const PRECEDENTS: Precedent[] = [
   // ---------------------------------------------------------------------------
@@ -168,6 +169,13 @@ export const PRECEDENTS: Precedent[] = [
     realQuote: "The copying was so deliberate as to suggest that defendants … could nab the property of another.",
     narrows: ["campbell-acuff"],
   },
+
+  // ---------------------------------------------------------------------------
+  // Master precedents — the chronological arc beyond the six built-ins. Each lives
+  // in its own `src/content/masters/*.master.ts` and is collected by the glob
+  // registry, in `chronoIndex` order (docs/CASE_FACTORY.md §3, §5).
+  // ---------------------------------------------------------------------------
+  ...MASTER_PRECEDENTS,
 ];
 
 /** Ids of the rulebook pages that ship in force from the first level. */

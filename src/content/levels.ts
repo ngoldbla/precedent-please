@@ -17,62 +17,11 @@
  */
 
 import type { Case, Level } from "../engine/types";
+import { clean, F, reg } from "./authoring";
+import { MASTER_LEVELS } from "./masters/registry";
 
-/** Clean threshold predicates — a real merits fight, no DISMISS gate. */
-const clean = {
-  copyrightable: true,
-  inPublicDomain: false,
-  ownershipValid: true,
-  accusedPredatesOriginal: false,
-  wrongBodyOfLaw: false,
-} as const;
-
-// Factor presets (the four fair-use factors as plain booleans).
-const F = {
-  infringing: {
-    purpose: { commercial: true, transformative: false },
-    nature: { creative: true, unpublished: false },
-    amount: { substantial: true, heart: true },
-    market: { substitutes: true },
-  },
-  facts: {
-    purpose: { commercial: true, transformative: false },
-    nature: { creative: false, unpublished: false },
-    amount: { substantial: true, heart: false },
-    market: { substitutes: true },
-  },
-  timeShift: {
-    purpose: { commercial: false, transformative: false },
-    nature: { creative: true, unpublished: false },
-    amount: { substantial: true, heart: false },
-    market: { substitutes: false },
-  },
-  heartUnpublished: {
-    purpose: { commercial: true, transformative: false },
-    nature: { creative: true, unpublished: true },
-    amount: { substantial: false, heart: true },
-    market: { substitutes: true },
-  },
-  publishedSnippet: {
-    purpose: { commercial: true, transformative: true },
-    nature: { creative: true, unpublished: false },
-    amount: { substantial: false, heart: false },
-    market: { substitutes: false },
-  },
-  parody: {
-    purpose: { commercial: true, transformative: true },
-    nature: { creative: true, unpublished: false },
-    amount: { substantial: true, heart: true },
-    market: { substitutes: false },
-  },
-} as const;
-
-const reg = (registrant: string, number: string, year: number, valid = true) => ({
-  registrant,
-  number,
-  year,
-  valid,
-});
+// `clean`, `F` (factor presets), and `reg` live in `./authoring` so the six built-in
+// levels and every generated master pool share one source of grading truth.
 
 export const LEVELS: Level[] = [
   // ===========================================================================
@@ -645,6 +594,13 @@ export const LEVELS: Level[] = [
       },
     },
   },
+
+  // ===========================================================================
+  // MASTERS — the chronological arc beyond the six built-ins (1989 → 2023). Each
+  // master is a self-contained `src/content/masters/*.master.ts` module, appended
+  // in `chronoIndex` order by the glob registry (docs/CASE_FACTORY.md §3, §4, §5).
+  // ===========================================================================
+  ...MASTER_LEVELS,
 ];
 
 /** Every case in the campaign, flattened (synopses then boss, per level). */

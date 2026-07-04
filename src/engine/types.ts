@@ -186,6 +186,16 @@ export interface Case {
   flips?: Flip[];
 
   /**
+   * Authoring aid / machine-checked answer key (docs/CASE_FACTORY.md §5, Stage 2):
+   * the stamp the author intends under this case's level active rulebook
+   * (permanent-so-far + working rule). A content-integrity test asserts
+   * `resolveRuling(case, activeDuring(level)) === intendedRuling`, so a pool case whose
+   * skeleton (`baselineRuling` + `flips`) does not actually grade to the intended
+   * answer fails CI instead of shipping. Required on generated master-pool cases.
+   */
+  intendedRuling?: Ruling;
+
+  /**
    * The fair-use factor chips that actually decide this case, by their `chipsFor`
    * key (e.g. "purpose.transformative"). On a merits case these are surfaced with a
    * "decides this" marker and the rest are muted (DESIGN.md §3; README P1 "chips are

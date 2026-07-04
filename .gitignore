@@ -8,3 +8,6 @@ coverage
 
 # TS incremental build info
 *.tsbuildinfo
+
+# Claude Code local scratch (agent worktrees, plans, session state)
+.claude/
