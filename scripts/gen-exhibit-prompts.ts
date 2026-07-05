@@ -32,6 +32,15 @@
  * procedural floor uses — so the on-screen A↔B comparison stays diagnostic (shows
  * similarity, never legality) whether rendered procedurally or from these prompts.
  *
+ * WORKFLOW CONTRACT (img2img — the B prompt references "Exhibit A" by design):
+ *   Exhibit A:  text-to-image(prompt_A, seed)
+ *   Exhibit B:  img2img(init=Exhibit A, prompt_B, strength=edit_strength, seed)
+ * A's rendered image is fed back in as B's init image, so B's "duplicate of Exhibit A"
+ * clause resolves against real pixels and `edit_strength` is the denoise strength. The
+ * `seed` column is shared across a case's A and B rows so the pair stays locked; run B
+ * as standalone text-to-image and the A-reference is a dangling one (use img2img). This
+ * is exactly the pipeline in `scripts/gen-exhibits.ts` (generate A, then edit → B).
+ *
  * Pure/reporting: reads authored data, writes one CSV. Never calls an image API.
  */
 
@@ -184,6 +193,20 @@ function q(v: string | number): string {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+/**
+ * FNV-1a over the case id → a stable 32-bit seed, shared by the case's A and B rows so
+ * the img2img pair stays locked. Same hash the procedural floor seeds from
+ * (`exhibitArt.ts` `hashStr`), kept local so the sheet has no runtime state dep.
+ */
+function seedFor(id: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
 function allCases(): Case[] {
   const seen = new Set<string>();
   return LEVELS.flatMap((l) => [...l.synopses, l.boss]).filter((c) => {
@@ -201,6 +224,7 @@ const HEADER = [
   "role",
   "medium",
   "relation_to_A",
+  "seed",
   "edit_strength",
   "prompt",
   "negative_prompt",
@@ -213,6 +237,7 @@ async function run() {
   for (const c of cases) {
     const rel = classify(c);
     const strength = editStrength(c);
+    const seed = seedFor(c.id); // shared across A and B so the img2img pair stays locked
 
     // Exhibit A (original).
     rows.push(
@@ -224,13 +249,14 @@ async function run() {
         "original",
         MEDIUM_LABEL[c.works.original.kind],
         "—",
+        seed,
         "—",
         promptA(c.works.original),
         NEGATIVE,
       ].map(q).join(","),
     );
 
-    // Exhibit B (accused — a controlled edit of A).
+    // Exhibit B (accused — a controlled img2img edit of A, same seed).
     rows.push(
       [
         c.id,
@@ -240,6 +266,7 @@ async function run() {
         "accused",
         MEDIUM_LABEL[c.works.accused.kind],
         rel,
+        seed,
         strength.toFixed(2),
         promptB(c),
         NEGATIVE,
