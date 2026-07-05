@@ -86,6 +86,12 @@ export interface Exhibit {
   caption: string;
   /** Optional year printed on the exhibit tag (drives the date-checker). */
   year?: number;
+  /**
+   * Optional baked-art key (relative to `public/art/exhibits/`, no extension) for a
+   * bespoke exhibit image. Absent ⇒ the procedural floor renders (`exhibitArt.ts`).
+   * Usually left to the generated manifest; author it only for hero/boss cases.
+   */
+  art?: string;
 }
 
 /**

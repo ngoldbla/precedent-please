@@ -162,7 +162,7 @@ export default function App() {
             citedId={citeTarget}
           />
           <RegistrationDrawer open={drawer === "reg"} onClose={closeDrawers} reg={currentCase?.registration} />
-          <ExhibitDrawer open={drawer === "exh"} onClose={closeDrawers} works={currentCase?.works} />
+          <ExhibitDrawer open={drawer === "exh"} onClose={closeDrawers} c={currentCase} />
 
           {/* Phase cards — Carbon bottom-sheets over the stage. */}
           {phase === "briefing" && level && (
