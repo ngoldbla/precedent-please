@@ -9,7 +9,7 @@
 import type { Case } from "../engine/types";
 import type { Terminology } from "../engine/factors";
 import { deskEvidence } from "./evidence";
-import { MOTIF } from "./motif";
+import { Exhibit } from "./Exhibit";
 import { PRECEDENT_BY_ID } from "../content/precedents";
 
 export function Desk({
@@ -48,13 +48,13 @@ export function Desk({
         <button className="exh" type="button" onClick={onOpenExhibit}>
           <span className="role work">Work</span>
           <div className="ttl">{c.works.original.title}</div>
-          <div className="thumb" aria-hidden>{MOTIF[c.works.original.kind]}</div>
+          <Exhibit c={c} role="original" size="thumb" />
         </button>
         <span className="exhv" aria-hidden>v.</span>
         <button className="exh" type="button" onClick={onOpenExhibit}>
           <span className="role acc">Accused</span>
           <div className="ttl">{c.works.accused.title}</div>
-          <div className="thumb" aria-hidden>{MOTIF[c.works.accused.kind]}</div>
+          <Exhibit c={c} role="accused" size="thumb" />
         </button>
       </div>
 

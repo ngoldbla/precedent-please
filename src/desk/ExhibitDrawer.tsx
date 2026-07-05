@@ -1,45 +1,51 @@
 /**
- * Exhibits — compare, in a modal drawer (handoff §4). The Work vs the Accused work
- * enlarged side by side (stacked on mobile), each keeping its `kind` motif — a
- * lightbox, not a scroll.
+ * Exhibits — compare, full-screen (critique.md B1). Work vs Accused, side by side
+ * (stacked on mobile), each rendered by `Exhibit` (baked art or the procedural floor)
+ * with its title/caption/date tag. A lightbox for *looking*, not a scroll — the
+ * visual relationship between the two works is the thing to scrutinize.
  */
 
 import type { Case } from "../engine/types";
-import { MOTIF } from "./motif";
+import { Exhibit } from "./Exhibit";
+import type { Role } from "./exhibitArt";
+
+function Panel({ c, role, label }: { c: Case; role: Role; label: string }) {
+  const w = c.works[role];
+  return (
+    <div className="excol">
+      <span className={`role ${role === "original" ? "work" : "acc"}`}>{label}</span>
+      <div className="exframe">
+        <Exhibit c={c} role={role} size="full" />
+        {w.year !== undefined && <span className="exdate">dated {w.year}</span>}
+      </div>
+      <div className="ttl">{w.title}</div>
+      <div className="cap">{w.caption}</div>
+    </div>
+  );
+}
 
 export function ExhibitDrawer({
   open,
   onClose,
-  works,
+  c,
 }: {
   open: boolean;
   onClose: () => void;
-  works?: Case["works"];
+  c?: Case | null;
 }) {
   return (
-    <aside className={`drawer${open ? " is-open" : ""}`} aria-hidden={!open} aria-label="Exhibits — compare">
-      <div className="drawer__hd">
+    <aside className={`lightbox${open ? " is-open" : ""}`} aria-hidden={!open} aria-label="Exhibits — compare">
+      <div className="lightbox__hd">
         <div className="mob-handle" aria-hidden />
         <h4>Exhibits — compare</h4>
-        <button className="drawer__x" type="button" onClick={onClose} aria-label="Close">✕</button>
+        <button className="lightbox__x" type="button" onClick={onClose} aria-label="Close">✕</button>
       </div>
-      <div className="drawer__bd">
-        {works && (
+      <div className="lightbox__bd">
+        {c && (
           <div className="exview">
-            <div className="col">
-              <span className="role work">Work</span>
-              <div className="big" aria-hidden>{MOTIF[works.original.kind]}</div>
-              <div className="ttl">{works.original.title}</div>
-              <div className="cap">{works.original.caption}</div>
-              {works.original.year !== undefined && <div className="yr">dated {works.original.year}</div>}
-            </div>
-            <div className="col">
-              <span className="role acc">Accused</span>
-              <div className="big" aria-hidden>{MOTIF[works.accused.kind]}</div>
-              <div className="ttl">{works.accused.title}</div>
-              <div className="cap">{works.accused.caption}</div>
-              {works.accused.year !== undefined && <div className="yr">dated {works.accused.year}</div>}
-            </div>
+            <Panel c={c} role="original" label="Work" />
+            <span className="exview__v" aria-hidden>v.</span>
+            <Panel c={c} role="accused" label="Accused" />
           </div>
         )}
       </div>

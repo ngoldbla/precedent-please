@@ -327,6 +327,10 @@ button {
   display: flex;
   align-items: stretch;
   gap: 10px;
+  /* The exhibits are the vertical anchor of the desk — grow into the space the
+     old .claim{margin-top:auto} used to strand as a white gap (critique.md B1). */
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .exh {
   flex: 1;
@@ -336,6 +340,9 @@ button {
   cursor: pointer;
   text-align: left;
   font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 .exh:hover {
   border-color: var(--ink);
@@ -358,16 +365,16 @@ button {
   font-size: 13px;
   margin-top: 8px;
 }
-.exh .thumb {
-  height: 44px;
+.exart {
+  display: block;
+}
+.exh .exart--thumb {
   margin-top: 8px;
   border: 1px solid var(--hairline);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink-subtle);
-  font-size: 18px;
-  background: repeating-linear-gradient(45deg, var(--surface-2) 0 6px, transparent 6px 12px);
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 84px;
+  object-fit: cover;
 }
 .exhv {
   align-self: center;
@@ -474,12 +481,12 @@ button {
   color: var(--success);
 }
 
-/* Claim + check-the-cite, pinned to the bottom of the case. */
+/* Claim + check-the-cite. Flows under the evidence — the exhibits now own the
+   slack the old margin-top:auto used to strand as dead space (critique.md B1). */
 .claim {
   border: 1px solid var(--hairline);
   background: var(--surface-1);
   padding: 12px 14px;
-  margin-top: auto;
 }
 .claim .t {
   font-size: 11px;
@@ -1005,53 +1012,120 @@ button {
   color: var(--ink-muted);
 }
 
-/* ---- Exhibit compare drawer ---- */
+/* ---- Exhibit compare — full-screen lightbox (critique.md B1) ---- */
+.lightbox {
+  position: absolute;
+  inset: 0;
+  background: var(--canvas);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(101%);
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.lightbox.is-open {
+  transform: none;
+}
+.lightbox__hd {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+.lightbox__hd h4 {
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.16px;
+}
+.lightbox__x {
+  font-family: inherit;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  margin-left: auto;
+  border: 1px solid var(--hairline);
+  background: var(--canvas);
+  cursor: pointer;
+  font-size: 14px;
+}
+.lightbox__x:hover {
+  background: var(--surface-1);
+}
+.lightbox__bd {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .exview {
   display: flex;
-  gap: 14px;
+  gap: 24px;
+  align-items: stretch;
+  width: 100%;
+  max-width: 860px;
 }
-.exview .col {
+.exview__v {
+  align-self: center;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--ink-subtle);
+}
+.excol {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
-.exview .col .role {
+.excol .role {
+  align-self: flex-start;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.32px;
   color: #fff;
   padding: 2px 6px;
-  display: inline-block;
 }
-.exview .col .role.work {
+.excol .role.work {
   background: var(--primary);
 }
-.exview .col .role.acc {
+.excol .role.acc {
   background: var(--ink);
 }
-.exview .big {
-  height: 180px;
+.exframe {
+  position: relative;
   margin-top: 8px;
   border: 1px solid var(--hairline);
-  background: repeating-linear-gradient(45deg, var(--surface-1) 0 10px, #fff 10px 20px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink-subtle);
-  font-size: 40px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--surface-1);
 }
-.exview .ttl {
+.exframe .exart--full {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.exdate {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--hairline);
+  font-size: 11px;
+  letter-spacing: 0.32px;
+  color: var(--ink);
+  padding: 2px 6px;
+}
+.excol .ttl {
   font-size: 13px;
   font-weight: 600;
-  margin-top: 8px;
+  margin-top: 10px;
 }
-.exview .cap {
+.excol .cap {
   font-size: 12px;
   color: var(--ink-muted);
-  margin-top: 4px;
-}
-.exview .yr {
-  font-size: 11px;
-  color: var(--ink-subtle);
-  letter-spacing: 0.32px;
   margin-top: 4px;
 }
 
