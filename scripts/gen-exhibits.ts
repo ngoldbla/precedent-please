@@ -26,7 +26,6 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { LEVELS } from "../src/content/levels";
-import { MASTER_LEVELS } from "../src/content/masters/registry";
 import type { Case, Exhibit } from "../src/engine/types";
 import { exhibitRelation } from "../src/desk/exhibitArt";
 
@@ -97,8 +96,14 @@ function editStrength(c: Case): number {
 // ---- driver ----------------------------------------------------------------------
 
 function allCases(): Case[] {
-  const levels = [...LEVELS, ...MASTER_LEVELS];
-  return levels.flatMap((l) => [...l.synopses, l.boss]);
+  // LEVELS already appends MASTER_LEVELS (see src/content/levels.ts), so iterate it
+  // alone; dedupe by id defensively so a case is never generated twice.
+  const seen = new Set<string>();
+  return LEVELS.flatMap((l) => [...l.synopses, l.boss]).filter((c) => {
+    if (seen.has(c.id)) return false;
+    seen.add(c.id);
+    return true;
+  });
 }
 
 /** Skip cases whose exhibits are already hand-authored (Tier 2 bespoke). */
