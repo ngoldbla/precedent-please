@@ -492,7 +492,8 @@ export const BOSS_BESPOKE: Record<string, { a: string; b: string; titleA?: strin
     b: "The same sleeve composition remade crude and cackling: identical layout, garish palette, mocking register.",
   },
   "L6-BOSS": {
-    a: "A sentimental postcard photograph of a seated couple cradling an armful of identical puppies, gentle studio light.",
+    // "postcard" invited baked captions twice in the pilot — keep it a plain photo.
+    a: "A sentimental vintage studio photograph of a seated couple cradling an armful of identical puppies, gentle studio light, plain seamless backdrop.",
     b: "The same couple-and-puppies pose rendered as a large painted sculpture on a gallery plinth — identical arrangement, glossy kitsch surfaces.",
   },
   "L7-BOSS": {

@@ -73,6 +73,14 @@ const MAX = Number(opt("max-credits") ?? 0);
 const BATCH = opt("batch") ?? "pilot";
 const CASES = multi("case");
 const PREFER_DIPTYCH = flag("prefer-diptych");
+/** Regenerate only one side of pair-mode cases ("a" | "b") — for surgical re-rolls. */
+const SIDE = opt("side") as "a" | "b" | undefined;
+/**
+ * Added to every seed this run. fal's safety checker judges the OUTPUT image, so a
+ * blocked generation is often seed luck — nudge the seed to re-roll the dice without
+ * touching the deterministic spec.
+ */
+const NUDGE = Number(opt("nudge") ?? 0);
 
 // ---- job selection ---------------------------------------------------------------------
 
@@ -199,19 +207,23 @@ async function run() {
     if (j.mode === "diptych") {
       await charge(ledger, TIER, r.case_id, "diptych", runSpent);
       runSpent += 1;
-      const sheet = await generate(r.diptych_prompt, r.seed_a, { width: FULL * 2, height: FULL });
+      const sheet = await generate(r.diptych_prompt, r.seed_a + NUDGE, { width: FULL * 2, height: FULL });
       const { a, b } = await splitDiptych(sheet);
       await toWebp(a, `${r.case_id}-a`);
       await toWebp(b, `${r.case_id}-b`);
     } else {
-      await charge(ledger, TIER, r.case_id, "gen-a", runSpent);
-      runSpent += 1;
-      const a = await generate(r.prompt_a, r.seed_a, { width: FULL, height: FULL });
-      await toWebp(a, `${r.case_id}-a`);
-      await charge(ledger, TIER, r.case_id, "gen-b", runSpent);
-      runSpent += 1;
-      const b = await generate(r.prompt_b, r.seed_b, { width: FULL, height: FULL });
-      await toWebp(b, `${r.case_id}-b`);
+      if (SIDE !== "b") {
+        await charge(ledger, TIER, r.case_id, "gen-a", runSpent);
+        runSpent += 1;
+        const a = await generate(r.prompt_a, r.seed_a + NUDGE, { width: FULL, height: FULL });
+        await toWebp(a, `${r.case_id}-a`);
+      }
+      if (SIDE !== "a") {
+        await charge(ledger, TIER, r.case_id, "gen-b", runSpent);
+        runSpent += 1;
+        const b = await generate(r.prompt_b, r.seed_b + NUDGE, { width: FULL, height: FULL });
+        await toWebp(b, `${r.case_id}-b`);
+      }
     }
     console.log(`  ✓ ${r.case_id} (${j.mode}) — run spend ${runSpent}/${MAX}`);
   }

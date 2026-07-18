@@ -1,6 +1,6 @@
 {
   "spent": {
-    "instant": 20,
+    "instant": 29,
     "fast": 0
   },
   "entries": [
@@ -123,6 +123,60 @@
       "tier": "instant",
       "caseId": "L2-S1",
       "what": "gen-b"
+    },
+    {
+      "at": "2026-07-18T16:16:10.321Z",
+      "tier": "instant",
+      "caseId": "L5-BOSS",
+      "what": "diptych"
+    },
+    {
+      "at": "2026-07-18T16:16:13.713Z",
+      "tier": "instant",
+      "caseId": "L8-S44",
+      "what": "gen-a"
+    },
+    {
+      "at": "2026-07-18T16:16:16.032Z",
+      "tier": "instant",
+      "caseId": "L8-S44",
+      "what": "gen-b"
+    },
+    {
+      "at": "2026-07-18T16:16:18.807Z",
+      "tier": "instant",
+      "caseId": "L6-BOSS",
+      "what": "gen-a"
+    },
+    {
+      "at": "2026-07-18T16:16:24.118Z",
+      "tier": "instant",
+      "caseId": "L6-BOSS",
+      "what": "gen-b"
+    },
+    {
+      "at": "2026-07-18T16:16:30.538Z",
+      "tier": "instant",
+      "caseId": "L22-S1",
+      "what": "gen-a"
+    },
+    {
+      "at": "2026-07-18T16:16:33.651Z",
+      "tier": "instant",
+      "caseId": "L22-S1",
+      "what": "gen-b"
+    },
+    {
+      "at": "2026-07-18T16:19:31.810Z",
+      "tier": "instant",
+      "caseId": "L6-BOSS",
+      "what": "gen-a"
+    },
+    {
+      "at": "2026-07-18T16:20:26.014Z",
+      "tier": "instant",
+      "caseId": "L6-BOSS",
+      "what": "gen-a"
     }
   ]
 }

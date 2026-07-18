@@ -202,7 +202,15 @@ function titleClause(title: string | undefined, kind: Case["works"]["original"][
 }
 
 function subjectClause(c: Case, role: "original" | "accused", archetype: Archetype, bespoke?: string): string {
-  if (bespoke) return bespoke;
+  // A bespoke boss description replaces the medium fragment — including its inline
+  // no-text rule, which Ideogram only respects up front (pilot: L6-BOSS got captioned
+  // twice). Re-attach it for non-diegetic kinds.
+  if (bespoke) {
+    const kind = c.works[role].kind;
+    return MEDIUM[kind].diegeticText
+      ? bespoke
+      : `${bespoke} Absolutely no text, lettering, or captions anywhere in the image.`;
+  }
   const ex = c.works[role];
   // Pilot lesson: a facts-copied "code" exhibit must read as the DATA on screen, not
   // as a code editor, or the copied-information clue disappears.
