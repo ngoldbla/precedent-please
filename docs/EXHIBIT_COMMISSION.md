@@ -3,6 +3,10 @@
 How to turn `docs/exhibit-commission.csv` into baked exhibit art — and how to be sure
 every generated pair keeps its level playable.
 
+> **Resuming a paused run?** See [`EXHIBIT_RESUME.md`](./EXHIBIT_RESUME.md) for the
+> current coverage snapshot and the one-command way to pick up at the frontier. This
+> runbook is the full reference; that note is the "where we are / how to finish" summary.
+
 ## What the CSV is
 
 One row per case (**all 1,257** drills and bosses). Regenerate any time content changes:
@@ -42,9 +46,12 @@ Each row is simultaneously:
 
 ## Generating on fal.ai (Ideogram V4)
 
-Budget: **50 fast ("regular") + 50 instant credits, total.** Every API call is recorded
-in `scripts/artifact-spec/spend-ledger.json` *before* it fires — commit the ledger.
-The script refuses to pass `--max-credits` or the 50/50 tier caps.
+Budget is **dollar-based via `--max-usd`** (fal bills Ideogram V4 per megapixel, not per
+"credit"). Every API call — with its cost — is recorded in
+`scripts/artifact-spec/spend-ledger.json` *before* it fires, so commit the ledger and
+treat it as the source of truth. The script refuses to exceed `--max-usd` (a legacy
+`--max-credits` call-count cap also still works). Runs default to the `instant` tier at
+`--speed QUALITY`.
 
 ```sh
 # Always dry-run first (default — prints the plan and the bill, calls nothing):
@@ -76,10 +83,11 @@ npx vite-node scripts/validate-exhibits.ts -- --accept-manual # after human revi
 ```
 
 Checks every generated pair against its row's `gate_class` (thresholds in
-`scripts/artifact-spec/rules.ts` → `CLASS_GATES` — **calibrate them against the pilot
-output**), plus WebP format/size checks. Only passing pairs are written into
-`src/content/exhibitManifest.ts`; everything else keeps the procedural floor, so a bad
-generation can never mislead a player. Exits 1 on failure (CI-friendly).
+`scripts/artifact-spec/rules.ts` → `CLASS_GATES`, now calibrated **hue-primary** against a
+full 900-image run — palette distance separates "same work" from "re-skinned"; the luma
+`struct` metric is advisory only), plus WebP format/size checks. Only passing pairs are
+written into `src/content/exhibitManifest.ts`; everything else keeps the procedural floor,
+so a bad generation can never mislead a player. Exits 1 on failure (CI-friendly).
 
 `manual`-gate pairs (cross-medium, fragments, patent schematics) print their metrics
 and wait for a human; wire them with `--accept-manual`.
