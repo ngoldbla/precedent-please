@@ -405,7 +405,8 @@ export const DOCTRINE_OVERLAY: Record<string, Overlay> = {
   "jack-daniels": {
     archetype: "brand-confusion",
     a: "A famous product's trade dress: bottle silhouette, label geometry.",
-    b: "A joke product wearing that same trade dress as its OWN brand, punning name legible.",
+    // Pilot: without "three-dimensional retail product" B inherited A's flat print style.
+    b: "A REAL three-dimensional retail product photographed like a store listing — a physical novelty item molded/manufactured in the famous product's silhouette and label geometry, wearing its own punning brand name, unmistakably merchandise for sale (not a print or poster).",
   },
   "alice-cls": {
     archetype: "abstract-patent",
@@ -488,8 +489,10 @@ export const BOSS_BESPOKE: Record<string, { a: string; b: string; titleA?: strin
   },
   "L5-BOSS": {
     titleA: "'Oh, Pretty Lady'", titleB: "'Pretty Lady (Crew Cut)'",
-    a: "A tender, romantic rock-ballad single sleeve: soft-focus glamour, warm tones, earnest typography.",
-    b: "The same sleeve composition remade crude and cackling: identical layout, garish palette, mocking register.",
+    a: "A tender, romantic rock-ballad single sleeve: an elegant photographed woman, soft-focus glamour, warm tones, earnest typography.",
+    // Pilot ×2: "mocking register" alone kept rendering sincere. Name the devices —
+    // in words the safety filter tolerates ("crude"/"rude face" got blocked).
+    b: "The same sleeve layout redone as a goofy novelty parody: the elegant woman replaced by a wacky CARTOON caricature with exaggerated googly eyes and a huge grin, scrawled marker-pen typography over the same composition, clashing acid colors, cheap photocopied zine energy.",
   },
   "L6-BOSS": {
     // "postcard" invited baked captions twice in the pilot — keep it a plain photo.

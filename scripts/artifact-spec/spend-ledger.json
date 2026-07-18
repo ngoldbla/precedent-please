@@ -1,6 +1,6 @@
 {
   "spent": {
-    "instant": 29,
+    "instant": 31,
     "fast": 0
   },
   "entries": [
@@ -177,6 +177,18 @@
       "tier": "instant",
       "caseId": "L6-BOSS",
       "what": "gen-a"
+    },
+    {
+      "at": "2026-07-18T16:33:38.402Z",
+      "tier": "instant",
+      "caseId": "L22-S1",
+      "what": "gen-b"
+    },
+    {
+      "at": "2026-07-18T16:35:00.343Z",
+      "tier": "instant",
+      "caseId": "L5-BOSS",
+      "what": "diptych"
     }
   ]
 }

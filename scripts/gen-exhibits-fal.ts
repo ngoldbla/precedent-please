@@ -81,6 +81,8 @@ const SIDE = opt("side") as "a" | "b" | undefined;
  * touching the deterministic spec.
  */
 const NUDGE = Number(opt("nudge") ?? 0);
+/** Ideogram rendering effort: TURBO | BALANCED (API default) | QUALITY. */
+const SPEED = (opt("speed") ?? "QUALITY") as "TURBO" | "BALANCED" | "QUALITY";
 
 // ---- job selection ---------------------------------------------------------------------
 
@@ -140,6 +142,7 @@ async function generate(prompt: string, seed: number, size: { width: number; hei
         image_size: size,
         num_images: 1,
         output_format: "png",
+        rendering_speed: SPEED,
         expansion_model: "None", // we author full prompts; no server-side rewriting
       },
     })) as typeof result;
