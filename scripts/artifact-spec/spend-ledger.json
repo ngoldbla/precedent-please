@@ -1,6 +1,6 @@
 {
   "spent": {
-    "instant": 835,
+    "instant": 857,
     "fast": 0
   },
   "entries": [
@@ -5831,7 +5831,164 @@
       "caseId": "L20-S46",
       "what": "diptych",
       "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:42:58.895Z",
+      "tier": "instant",
+      "caseId": "L20-S47",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:43:05.152Z",
+      "tier": "instant",
+      "caseId": "L20-S48",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:43:08.820Z",
+      "tier": "instant",
+      "caseId": "L20-S49",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:43:11.730Z",
+      "tier": "instant",
+      "caseId": "L20-S50",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:43:14.870Z",
+      "tier": "instant",
+      "caseId": "L20-BOSS",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:43:17.915Z",
+      "tier": "instant",
+      "caseId": "L21-S1",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:43:20.671Z",
+      "tier": "instant",
+      "caseId": "L21-S2",
+      "what": "gen-a",
+      "usd": 0.0044
+    },
+    {
+      "at": "2026-07-18T17:43:22.659Z",
+      "tier": "instant",
+      "caseId": "L21-S2",
+      "what": "gen-b",
+      "usd": 0.0044
+    },
+    {
+      "at": "2026-07-18T17:43:24.796Z",
+      "tier": "instant",
+      "caseId": "L21-S3",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:43:28.240Z",
+      "tier": "instant",
+      "caseId": "L21-S4",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:43:33.783Z",
+      "tier": "instant",
+      "caseId": "L21-S5",
+      "what": "gen-a",
+      "usd": 0.0044,
+      "failed": true
+    },
+    {
+      "at": "2026-07-18T17:43:35.390Z",
+      "tier": "instant",
+      "caseId": "L21-S5",
+      "what": "gen-a",
+      "usd": 0.0044
+    },
+    {
+      "at": "2026-07-18T17:43:37.740Z",
+      "tier": "instant",
+      "caseId": "L21-S5",
+      "what": "gen-b",
+      "usd": 0.0044
+    },
+    {
+      "at": "2026-07-18T17:43:40.135Z",
+      "tier": "instant",
+      "caseId": "L21-S6",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:43:46.281Z",
+      "tier": "instant",
+      "caseId": "L21-S7",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:43:49.687Z",
+      "tier": "instant",
+      "caseId": "L21-S8",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:43:52.573Z",
+      "tier": "instant",
+      "caseId": "L21-S9",
+      "what": "gen-a",
+      "usd": 0.0044,
+      "failed": true
+    },
+    {
+      "at": "2026-07-18T17:43:54.169Z",
+      "tier": "instant",
+      "caseId": "L21-S9",
+      "what": "gen-a",
+      "usd": 0.0044,
+      "failed": true
+    },
+    {
+      "at": "2026-07-18T17:43:55.754Z",
+      "tier": "instant",
+      "caseId": "L21-S10",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:43:58.813Z",
+      "tier": "instant",
+      "caseId": "L21-S11",
+      "what": "diptych",
+      "usd": 0.0088
+    },
+    {
+      "at": "2026-07-18T17:44:01.765Z",
+      "tier": "instant",
+      "caseId": "L21-S12",
+      "what": "gen-a",
+      "usd": 0.0044
+    },
+    {
+      "at": "2026-07-18T17:44:04.363Z",
+      "tier": "instant",
+      "caseId": "L21-S12",
+      "what": "gen-b",
+      "usd": 0.0044
     }
   ],
-  "usd": 6.485114879999962
+  "usd": 6.639943679999964
 }
