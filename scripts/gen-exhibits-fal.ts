@@ -1,0 +1,217 @@
+/**
+ * fal.ai (Ideogram V4) exhibit generator — the text-to-image counterpart of
+ * `gen-exhibits.ts`, driven by the commission spec (`scripts/artifact-spec/`).
+ *
+ * SAFE BY DEFAULT: with no `--spend` flag (or no FAL_KEY env var) this is a dry run
+ * that prints the exact plan — cases, modes, prompts' first lines, and the credit
+ * bill — and touches nothing.
+ *
+ *     npx vite-node scripts/gen-exhibits-fal.ts                          # dry-run pilot
+ *     FAL_KEY=… npx vite-node scripts/gen-exhibits-fal.ts -- --spend --max-credits 20
+ *     FAL_KEY=… npx vite-node scripts/gen-exhibits-fal.ts -- --spend --batch p0 --tier-model fast --max-credits 48
+ *     … -- --case L1-S2 --case L5-BOSS --spend --max-credits 4           # cherry-pick
+ *
+ * Budget guard: every API call is appended to `scripts/artifact-spec/spend-ledger.json`
+ * BEFORE the request fires, and the script refuses to exceed `--max-credits` for the
+ * run or the hard per-tier subscription caps (50 instant + 50 fast). Commit the ledger.
+ *
+ * Modes per case (from the spec row / PILOT list):
+ *   pair    — two generations sharing a seed (2 credits); `independent` rows use
+ *             distinct seeds so the compositions genuinely diverge.
+ *   diptych — ONE 2:1 generation split at the center gutter (1 credit): guarantees
+ *             stylistic coherence; the pilot decides whether it beats pairs.
+ *
+ * Output: `public/art/exhibits/<caseId>-{a,b}.webp` (768px) + `-thumb.webp` (240px).
+ * The manifest is NOT written here — run `scripts/validate-exhibits.ts` to gate the
+ * pairs and wire `src/content/exhibitManifest.ts` for the ones that pass.
+ */
+
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { LEVELS } from "../src/content/levels";
+import { deriveLevel, SpecRow } from "./artifact-spec/derive";
+import { PILOT } from "./artifact-spec/rules";
+
+const OUT_DIR = resolve("public/art/exhibits");
+const LEDGER = resolve("scripts/artifact-spec/spend-ledger.json");
+const FULL = 768;
+const THUMB = 240;
+/** Hard per-tier caps mirroring the subscription (50 regular + 50 instant). */
+const TIER_CAP = { instant: 50, fast: 50 } as const;
+
+type TierModel = keyof typeof TIER_CAP;
+const MODEL: Record<TierModel, string> = {
+  instant: "ideogram/v4/instant",
+  fast: "ideogram/v4/fast",
+};
+
+interface Job {
+  row: SpecRow;
+  mode: "pair" | "diptych";
+}
+
+interface Ledger {
+  spent: Record<TierModel, number>;
+  entries: { at: string; tier: TierModel; caseId: string; what: string }[];
+}
+
+// ---- CLI -----------------------------------------------------------------------------
+
+const argv = process.argv.slice(2);
+const flag = (name: string) => argv.includes(`--${name}`);
+const opt = (name: string): string | undefined => {
+  const i = argv.indexOf(`--${name}`);
+  return i >= 0 ? argv[i + 1] : undefined;
+};
+const multi = (name: string): string[] =>
+  argv.flatMap((a, i) => (a === `--${name}` ? [argv[i + 1]] : []));
+
+const SPEND = flag("spend") && Boolean(process.env.FAL_KEY);
+const TIER = (opt("tier-model") ?? "instant") as TierModel;
+const MAX = Number(opt("max-credits") ?? 0);
+const BATCH = opt("batch") ?? "pilot";
+const CASES = multi("case");
+const PREFER_DIPTYCH = flag("prefer-diptych");
+
+// ---- job selection ---------------------------------------------------------------------
+
+function allRows(): Map<string, SpecRow> {
+  const rows = LEVELS.flatMap(deriveLevel);
+  return new Map(rows.map((r) => [r.case_id, r]));
+}
+
+function selectJobs(): Job[] {
+  const rows = allRows();
+  const jobFor = (id: string, mode?: "pair" | "diptych"): Job => {
+    const row = rows.get(id);
+    if (!row) throw new Error(`Unknown case id: ${id}`);
+    const wantDiptych = mode === "diptych" || (mode === undefined && PREFER_DIPTYCH);
+    return { row, mode: wantDiptych && row.diptych_prompt ? "diptych" : "pair" };
+  };
+  if (CASES.length) return CASES.map((id) => jobFor(id));
+  if (BATCH === "pilot") return PILOT.map((p) => jobFor(p.caseId, p.mode));
+  if (BATCH === "p0") return [...rows.values()].filter((r) => r.tier === "P0").map((r) => jobFor(r.case_id));
+  if (BATCH === "p0b") return [...rows.values()].filter((r) => r.tier === "P0b").map((r) => jobFor(r.case_id));
+  throw new Error(`Unknown --batch ${BATCH} (pilot | p0 | p0b, or use --case)`);
+}
+
+const credits = (jobs: Job[]) => jobs.reduce((n, j) => n + (j.mode === "diptych" ? 1 : 2), 0);
+
+// ---- ledger --------------------------------------------------------------------------
+
+async function loadLedger(): Promise<Ledger> {
+  if (!existsSync(LEDGER)) return { spent: { instant: 0, fast: 0 }, entries: [] };
+  return JSON.parse(await readFile(LEDGER, "utf8")) as Ledger;
+}
+
+async function charge(ledger: Ledger, tier: TierModel, caseId: string, what: string, runSpent: number) {
+  if (ledger.spent[tier] + 1 > TIER_CAP[tier]) {
+    throw new Error(`Tier cap reached: ${tier} has spent ${ledger.spent[tier]}/${TIER_CAP[tier]} credits.`);
+  }
+  if (runSpent + 1 > MAX) {
+    throw new Error(`--max-credits ${MAX} reached for this run — stopping before the next call.`);
+  }
+  ledger.spent[tier] += 1;
+  ledger.entries.push({ at: new Date().toISOString(), tier, caseId, what });
+  // Persist BEFORE the API call so an abort can never lose a charge.
+  await writeFile(LEDGER, JSON.stringify(ledger, null, 2) + "\n");
+}
+
+// ---- generation ------------------------------------------------------------------------
+
+async function generate(prompt: string, seed: number, size: { width: number; height: number }): Promise<Buffer> {
+  const { fal } = await import("@fal-ai/client");
+  fal.config({ credentials: process.env.FAL_KEY! });
+  const result = (await fal.subscribe(MODEL[TIER], {
+    input: {
+      prompt,
+      seed,
+      image_size: size,
+      num_images: 1,
+      output_format: "png",
+      expansion_model: "None", // we author full prompts; no server-side rewriting
+    },
+  })) as { data: { images: { url: string }[] } };
+  const url = result.data.images[0]?.url;
+  if (!url) throw new Error("fal returned no image");
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`image download failed: ${res.status}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+async function toWebp(png: Buffer, base: string) {
+  const sharp = (await import("sharp")).default;
+  await writeFile(resolve(OUT_DIR, `${base}.webp`), await sharp(png).resize(FULL, FULL, { fit: "cover" }).webp({ quality: 88 }).toBuffer());
+  await writeFile(resolve(OUT_DIR, `${base}-thumb.webp`), await sharp(png).resize(THUMB, THUMB, { fit: "cover" }).webp({ quality: 80 }).toBuffer());
+}
+
+async function splitDiptych(png: Buffer): Promise<{ a: Buffer; b: Buffer }> {
+  const sharp = (await import("sharp")).default;
+  const meta = await sharp(png).metadata();
+  const w = meta.width ?? 0;
+  const h = meta.height ?? 0;
+  // Trim a small gutter margin from each panel's inner edge.
+  const gutter = Math.round(w * 0.02);
+  const half = Math.floor(w / 2);
+  const a = await sharp(png).extract({ left: 0, top: 0, width: half - gutter, height: h }).png().toBuffer();
+  const b = await sharp(png).extract({ left: half + gutter, top: 0, width: half - gutter, height: h }).png().toBuffer();
+  return { a, b };
+}
+
+// ---- driver ----------------------------------------------------------------------------
+
+async function run() {
+  const jobs = selectJobs();
+  const bill = credits(jobs);
+  const ledger = await loadLedger();
+
+  console.log(`${SPEND ? "" : "[DRY RUN] "}batch=${BATCH} tier-model=${TIER} (${MODEL[TIER]})`);
+  console.log(`Jobs: ${jobs.length} — bill: ${bill} ${TIER} credits (ledger so far: instant=${ledger.spent.instant}/50 fast=${ledger.spent.fast}/50)\n`);
+  for (const j of jobs) {
+    console.log(
+      `  ${j.row.case_id.padEnd(10)} ${j.mode.padEnd(7)} ${j.mode === "diptych" ? 1 : 2}cr ` +
+        `${j.row.archetype.padEnd(22)} gate=${j.row.gate_class.padEnd(11)} seed=${j.row.seed_policy}`,
+    );
+  }
+  if (!SPEND) {
+    console.log(
+      `\nDry run only${flag("spend") && !process.env.FAL_KEY ? " (FAL_KEY not set)" : ""}. ` +
+        `To generate: FAL_KEY=… npx vite-node scripts/gen-exhibits-fal.ts -- --spend --max-credits ${bill}${BATCH !== "pilot" ? ` --batch ${BATCH}` : ""}`,
+    );
+    return;
+  }
+  if (!MAX) throw new Error("--spend requires --max-credits <n>.");
+
+  await mkdir(OUT_DIR, { recursive: true });
+  let runSpent = 0;
+
+  for (const j of jobs) {
+    const r = j.row;
+    if (j.mode === "diptych") {
+      await charge(ledger, TIER, r.case_id, "diptych", runSpent);
+      runSpent += 1;
+      const sheet = await generate(r.diptych_prompt, r.seed_a, { width: FULL * 2, height: FULL });
+      const { a, b } = await splitDiptych(sheet);
+      await toWebp(a, `${r.case_id}-a`);
+      await toWebp(b, `${r.case_id}-b`);
+    } else {
+      await charge(ledger, TIER, r.case_id, "gen-a", runSpent);
+      runSpent += 1;
+      const a = await generate(r.prompt_a, r.seed_a, { width: FULL, height: FULL });
+      await toWebp(a, `${r.case_id}-a`);
+      await charge(ledger, TIER, r.case_id, "gen-b", runSpent);
+      runSpent += 1;
+      const b = await generate(r.prompt_b, r.seed_b, { width: FULL, height: FULL });
+      await toWebp(b, `${r.case_id}-b`);
+    }
+    console.log(`  ✓ ${r.case_id} (${j.mode}) — run spend ${runSpent}/${MAX}`);
+  }
+  console.log(`\nDone. Ledger: instant=${ledger.spent.instant}/50 fast=${ledger.spent.fast}/50.`);
+  console.log("Next: npx vite-node scripts/validate-exhibits.ts   (gates pairs + writes the manifest)");
+}
+
+run().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
