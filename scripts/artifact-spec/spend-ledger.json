@@ -1,6 +1,6 @@
 {
   "spent": {
-    "instant": 6,
+    "instant": 20,
     "fast": 0
   },
   "entries": [
@@ -39,6 +39,90 @@
       "tier": "instant",
       "caseId": "L3-S3",
       "what": "diptych"
+    },
+    {
+      "at": "2026-07-18T16:04:41.027Z",
+      "tier": "instant",
+      "caseId": "L4-S1",
+      "what": "diptych"
+    },
+    {
+      "at": "2026-07-18T16:04:44.434Z",
+      "tier": "instant",
+      "caseId": "L5-BOSS",
+      "what": "diptych"
+    },
+    {
+      "at": "2026-07-18T16:05:52.565Z",
+      "tier": "instant",
+      "caseId": "L6-BOSS",
+      "what": "gen-a"
+    },
+    {
+      "at": "2026-07-18T16:06:06.939Z",
+      "tier": "instant",
+      "caseId": "L6-BOSS",
+      "what": "gen-a"
+    },
+    {
+      "at": "2026-07-18T16:08:26.089Z",
+      "tier": "instant",
+      "caseId": "L6-BOSS",
+      "what": "gen-a"
+    },
+    {
+      "at": "2026-07-18T16:08:28.814Z",
+      "tier": "instant",
+      "caseId": "L6-BOSS",
+      "what": "gen-b"
+    },
+    {
+      "at": "2026-07-18T16:08:30.920Z",
+      "tier": "instant",
+      "caseId": "L8-S44",
+      "what": "gen-a"
+    },
+    {
+      "at": "2026-07-18T16:08:36.298Z",
+      "tier": "instant",
+      "caseId": "L8-S44",
+      "what": "gen-b"
+    },
+    {
+      "at": "2026-07-18T16:08:39.677Z",
+      "tier": "instant",
+      "caseId": "L13-BOSS",
+      "what": "diptych"
+    },
+    {
+      "at": "2026-07-18T16:08:43.094Z",
+      "tier": "instant",
+      "caseId": "L22-S1",
+      "what": "gen-a"
+    },
+    {
+      "at": "2026-07-18T16:08:48.518Z",
+      "tier": "instant",
+      "caseId": "L22-S1",
+      "what": "gen-b"
+    },
+    {
+      "at": "2026-07-18T16:08:51.102Z",
+      "tier": "instant",
+      "caseId": "L1-S2",
+      "what": "diptych"
+    },
+    {
+      "at": "2026-07-18T16:08:55.467Z",
+      "tier": "instant",
+      "caseId": "L2-S1",
+      "what": "gen-a"
+    },
+    {
+      "at": "2026-07-18T16:08:57.757Z",
+      "tier": "instant",
+      "caseId": "L2-S1",
+      "what": "gen-b"
     }
   ]
 }

@@ -123,16 +123,24 @@ async function charge(ledger: Ledger, tier: TierModel, caseId: string, what: str
 async function generate(prompt: string, seed: number, size: { width: number; height: number }): Promise<Buffer> {
   const { fal } = await import("@fal-ai/client");
   fal.config({ credentials: process.env.FAL_KEY! });
-  const result = (await fal.subscribe(MODEL[TIER], {
-    input: {
-      prompt,
-      seed,
-      image_size: size,
-      num_images: 1,
-      output_format: "png",
-      expansion_model: "None", // we author full prompts; no server-side rewriting
-    },
-  })) as { data: { images: { url: string }[] } };
+  let result: { data: { images: { url: string }[] } };
+  try {
+    result = (await fal.subscribe(MODEL[TIER], {
+      input: {
+        prompt,
+        seed,
+        image_size: size,
+        num_images: 1,
+        output_format: "png",
+        expansion_model: "None", // we author full prompts; no server-side rewriting
+      },
+    })) as typeof result;
+  } catch (e) {
+    // fal's ValidationError buries the field-level reasons one level down.
+    const detail = (e as { body?: { detail?: unknown } }).body?.detail;
+    if (detail) console.error("fal validation detail:", JSON.stringify(detail, null, 2));
+    throw e;
+  }
   const url = result.data.images[0]?.url;
   if (!url) throw new Error("fal returned no image");
   const res = await fetch(url);

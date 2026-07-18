@@ -10,6 +10,8 @@
  *
  *     npx vite-node scripts/validate-exhibits.ts                  # report + manifest
  *     npx vite-node scripts/validate-exhibits.ts -- --accept-manual   # also wire gate=manual pairs
+ *     … -- --accept L13-BOSS --accept L2-S1    # wire specific human-approved pairs,
+ *                                              # overriding their metric verdict
  *
  * Exit code 1 if any AUTO gate fails (CI-friendly). `manual`-gate pairs (cross-medium,
  * fragment, patent-schematic) never fail automatically — they print their metrics and
@@ -35,6 +37,8 @@ import { CLASS_GATES } from "./artifact-spec/rules";
 const ART_DIR = resolve("public/art/exhibits");
 const MANIFEST = resolve("src/content/exhibitManifest.ts");
 const ACCEPT_MANUAL = process.argv.includes("--accept-manual");
+/** Case ids a human has approved by eye — wired regardless of their metric verdict. */
+const ACCEPTED = new Set(process.argv.flatMap((a, i) => (a === "--accept" ? [process.argv[i + 1]] : [])));
 
 // ---- metrics ---------------------------------------------------------------------------
 
@@ -171,12 +175,16 @@ async function run() {
   const wired: Record<string, { a: string; b: string }> = {};
   let failed = 0;
   for (const v of verdicts) {
+    const accepted = ACCEPTED.has(v.row.case_id);
     const mark = v.status === "pass" ? "✓" : v.status === "manual" ? "◔" : "✗";
-    console.log(`${mark} ${v.row.case_id.padEnd(10)} [${v.row.gate_class.padEnd(11)}] ${v.status.padEnd(9)} ${v.detail}`);
-    if (v.status === "pass" || (v.status === "manual" && ACCEPT_MANUAL)) {
+    console.log(
+      `${mark} ${v.row.case_id.padEnd(10)} [${v.row.gate_class.padEnd(11)}] ${v.status.padEnd(9)} ${v.detail}${accepted ? "  ← human-accepted" : ""}`,
+    );
+    if (v.status === "pass" || accepted || (v.status === "manual" && ACCEPT_MANUAL)) {
       wired[v.row.case_id] = { a: `${v.row.case_id}-a`, b: `${v.row.case_id}-b` };
+    } else if (v.status === "fail" || v.status === "bad-format" || v.status === "missing-thumb") {
+      failed++;
     }
-    if (v.status === "fail" || v.status === "bad-format" || v.status === "missing-thumb") failed++;
   }
 
   const body =

@@ -185,12 +185,20 @@ function anchorClause(seedKey: string, composition?: string): { text: string; co
   };
 }
 
-function titleClause(title: string, kind: Case["works"]["original"]["kind"]): string {
-  // Pilot lesson: kinds that forbid baked text still need the title as a SUBJECT hint,
-  // or thin captions leave the generator improvising abstract filler.
-  return MEDIUM[kind].diegeticText
-    ? `The artifact prominently bears the fictional title "${title}" rendered as part of its design.`
-    : `The work's subject and mood evoke its fictional title "${title}" — do not render the title as text.`;
+/**
+ * Pilot lessons, both directions: kinds that forbid baked text still need the title as
+ * a SUBJECT hint, or thin captions leave the generator improvising abstract filler —
+ * but boss exhibits carry the REAL landmark work's title (e.g. "String of Puppies",
+ * "Blurred Lines"), which violates the fictional-names rule and trips provider content
+ * filters (fal blocked L6-BOSS on exactly this). So bespoke bosses never inject the
+ * data title; they may opt into a fictional wordmark via BOSS_BESPOKE.titleA/titleB.
+ */
+function titleClause(title: string | undefined, kind: Case["works"]["original"]["kind"]): string {
+  if (!title) return "";
+  if (MEDIUM[kind].diegeticText) {
+    return `The artifact prominently bears the fictional title "${title}" rendered as part of its design.`;
+  }
+  return `The work's subject and mood evoke its fictional title "${title}" — do not render the title as text.`;
 }
 
 function subjectClause(c: Case, role: "original" | "accused", archetype: Archetype, bespoke?: string): string {
@@ -205,13 +213,18 @@ function subjectClause(c: Case, role: "original" | "accused", archetype: Archety
   return `${frag}, depicting: ${ex.caption}.`;
 }
 
-/** The controlled-difference clause appended to Exhibit B's prompt. */
-function deltaClause(arch: Archetype, mismatch: boolean, kindB: Case["works"]["accused"]["kind"]): string {
+/**
+ * The controlled-difference clause appended to Exhibit B's prompt. For cross-medium
+ * pairs the clause restates A's actual subject — B's generation cannot see A, so
+ * "mirror the counterpart" is meaningless without it (pilot: L22-S1's dog toy came out
+ * unrelated to the bottle it was supposed to ape).
+ */
+function deltaClause(arch: Archetype, mismatch: boolean, kindB: Case["works"]["accused"]["kind"], subjectA: string): string {
   if (arch === "independent-creation") return ARCHETYPES["independent-creation"].deltaB;
   if (mismatch) {
     return (
-      `This exhibit renders the counterpart work's recognizable subject and arrangement in a different medium ` +
-      `(${MEDIUM[kindB].frag}), keeping the visual reference unmistakable.`
+      `This exhibit re-renders, in its own medium, the exact subject of this original work: ${subjectA} ` +
+      `Keep the original's arrangement, silhouette, and proportions unmistakably recognizable in the new medium.`
     );
   }
   return ARCHETYPES[arch].deltaB;
@@ -240,20 +253,24 @@ export function deriveRow(c: Case, level: Level, synopsisIndex: number): SpecRow
   const seedA = hashStr(`${c.id}:a`);
   const seedB = seedPolicy === "shared" ? seedA : hashStr(`${c.id}:b`);
 
-  // Anchors: B keeps A's composition always; keeps A's palette except when reworked
-  // (same silhouette, new skin — mirroring deriveAccused in exhibitArt.ts).
+  // Anchors: B keeps A's composition and palette by default; a rework keeps the
+  // composition but takes a fresh palette (same silhouette, new skin — mirroring
+  // deriveAccused in exhibitArt.ts); an independent work shares NOTHING — the pilot
+  // proved that reusing A's anchor makes "independent" pairs converge (L8-S44).
   const anchorA = anchorClause(`${c.id}:anchor`);
   const anchorB =
-    archetype === "transformative-rework"
-      ? anchorClause(`${c.id}:rework`, anchorA.composition)
-      : anchorA;
+    archetype === "independent-creation"
+      ? anchorClause(`${c.id}:indep`)
+      : archetype === "transformative-rework"
+        ? anchorClause(`${c.id}:rework`, anchorA.composition)
+        : anchorA;
 
   // Pilot lesson: Ideogram has no negative-prompt input, so the standing constraints
   // must travel inside the prompt itself or they never reach the model.
   const constraints = `Constraints: ${NEGATIVE_CONSTRAINTS}`;
   const promptA = joinPrompt(
     subjectClause(c, "original", archetype, bespoke?.a),
-    titleClause(a.title, a.kind),
+    titleClause(bespoke ? bespoke.titleA : a.title, a.kind),
     overlay?.a,
     anchorA.text,
     STYLE_BLOCK,
@@ -261,9 +278,9 @@ export function deriveRow(c: Case, level: Level, synopsisIndex: number): SpecRow
   );
   const promptB = joinPrompt(
     subjectClause(c, "accused", archetype, bespoke?.b),
-    titleClause(b.title, b.kind),
+    titleClause(bespoke ? bespoke.titleB : b.title, b.kind),
     overlay?.b,
-    deltaClause(archetype, mismatch, b.kind),
+    deltaClause(archetype, mismatch, b.kind, subjectClause(c, "original", archetype, bespoke?.a)),
     anchorB.text,
     STYLE_BLOCK,
     constraints,
@@ -277,12 +294,15 @@ export function deriveRow(c: Case, level: Level, synopsisIndex: number): SpecRow
     ? joinPrompt(
         `A single flat evidence sheet: two side-by-side panels of equal size separated by a thin plain gutter, no labels or captions — each panel is ${MEDIUM[a.kind].frag}.`,
         `LEFT panel — ${subjectClause(c, "original", archetype, bespoke?.a)}`,
-        titleClause(a.title, a.kind),
+        titleClause(bespoke ? bespoke.titleA : a.title, a.kind),
         overlay?.a,
         `RIGHT panel — ${subjectClause(c, "accused", archetype, bespoke?.b)}`,
-        titleClause(b.title, b.kind),
+        titleClause(bespoke ? bespoke.titleB : b.title, b.kind),
         overlay?.b,
-        deltaClause(archetype, mismatch, b.kind).replace(/^This exhibit/, "The right panel").replace(/the counterpart('s)?/g, "the left panel$1"),
+        deltaClause(archetype, mismatch, b.kind, subjectClause(c, "original", archetype, bespoke?.a)).replace(/^This exhibit/, "The right panel").replace(/the counterpart('s)?/g, "the left panel$1"),
+        archetype === "transformative-rework"
+          ? `The two panels must NOT match in surface: left panel uses the anchor palette; right panel is aggressively re-skinned in a clashing palette (${anchorB.text.replace("Art-direction anchor: ", "").replace(/; composition:.*$/, "")}), its register loud, crude, and unmistakably different in tone.`
+          : "",
         anchorA.text,
         STYLE_BLOCK,
         constraints,

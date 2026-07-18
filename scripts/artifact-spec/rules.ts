@@ -49,9 +49,11 @@ export const MEDIUM: Record<Exhibit["kind"], MediumSpec> = {
     diegeticText: true,
   },
   book: { frag: "an open printed book, a typeset two-page spread", diegeticText: true },
-  photo: { frag: "a glossy photographic print with a thin white border", diegeticText: false },
-  sculpture: { frag: "a product photograph of a three-dimensional object on a plain plinth", diegeticText: false },
-  film: { frag: "a single widescreen film-frame still", diegeticText: false },
+  // Non-diegetic frags carry the no-text rule inline: the pilot showed the trailing
+  // constraints block alone doesn't stop Ideogram from captioning photographs.
+  photo: { frag: "a glossy photographic print with a thin white border, absolutely no text or lettering anywhere in the image", diegeticText: false },
+  sculpture: { frag: "a product photograph of a three-dimensional object on a plain plinth, absolutely no text or lettering anywhere in the image", diegeticText: false },
+  film: { frag: "a single widescreen film-frame still, absolutely no text or lettering anywhere in the image", diegeticText: false },
   logo: { frag: "a flat brand logo lockup printed large on plain packaging", diegeticText: true },
   form: { frag: "a printed official form document with ruled fields, boxes, and stamps", diegeticText: true },
 };
@@ -458,13 +460,20 @@ export const DOCTRINE_OVERLAY: Record<string, Overlay> = {
 // Hero art direction per boss, derived ONLY from the game's fictionalized captions —
 // never the real artworks/brands the cases mirror. `a`/`b` REPLACE the caption-derived
 // subject clause; archetype/overlay still supply the delta and validation.
+//
+// Boss `works` titles are often the REAL landmark titles ("String of Puppies",
+// "Blurred Lines", "Java API") — those must never enter a prompt (fictional-names rule;
+// fal's content filter actually blocked one). So bespoke rows suppress the data title;
+// `titleA`/`titleB` opt back in with a safe fictional wordmark where baked text helps.
 
-export const BOSS_BESPOKE: Record<string, { a: string; b: string }> = {
+export const BOSS_BESPOKE: Record<string, { a: string; b: string; titleA?: string; titleB?: string }> = {
   "L1-BOSS": {
+    titleA: "Selden's Condensed Ledger", titleB: "Baker's Ledger Companion",
     a: "An austere accountant's treatise open to a spread: dense explanatory prose on the left page, a pristine blank ledger grid of ruled columns and total boxes on the right.",
     b: "A rival publisher's plainer companion volume open to the same idea: different prose and headings, but the same column-and-totals ledger logic in its blank forms.",
   },
   "L2-BOSS": {
+    titleA: "Rural White Pages", titleB: "Area-Wide Directory",
     a: "A thin small-town white-pages directory open to alphabetized subscriber columns — names, exchanges, numbers in strict order.",
     b: "A fatter regional directory whose columns visibly contain the same listings, swallowed into a bigger book with different branding.",
   },
@@ -473,10 +482,12 @@ export const BOSS_BESPOKE: Record<string, { a: string; b: string }> = {
     b: "The same frame as played back from a home videotape: identical picture, faint tape softness and tracking shimmer.",
   },
   "L4-BOSS": {
+    titleA: "A Reckoning (manuscript)", titleB: "The Scoop Edition",
     a: "A thick unpublished presidential memoir manuscript, rubber-banded, its central confession page protruding as the visible heart.",
     b: "A rushed magazine spread quoting exactly that confession passage in large pull-quote type before the book ever shipped.",
   },
   "L5-BOSS": {
+    titleA: "'Oh, Pretty Lady'", titleB: "'Pretty Lady (Crew Cut)'",
     a: "A tender, romantic rock-ballad single sleeve: soft-focus glamour, warm tones, earnest typography.",
     b: "The same sleeve composition remade crude and cackling: identical layout, garish palette, mocking register.",
   },
@@ -493,6 +504,7 @@ export const BOSS_BESPOKE: Record<string, { a: string; b: string }> = {
     b: "A visibly different rival program in compatibility mode: its own look, but the same command tree unfolding item for item.",
   },
   "L9-BOSS": {
+    titleA: "'Gone with the Gale'", titleB: "'The Gale Done Gone'",
     a: "A plantation-romance epic's lush, nostalgic jacket: golden light over the great house.",
     b: "The same scene inverted: identical composition viewed from the quarters, unsparing palette, the romance stripped out.",
   },
@@ -501,6 +513,7 @@ export const BOSS_BESPOKE: Record<string, { a: string; b: string }> = {
     b: "A film one-sheet where a tiny slice of that motif appears pitched down and looped as a repeating design element.",
   },
   "L11-BOSS": {
+    titleA: "DecoderCommons",
     a: "Open-source decoder software on screen, a prominent license and contributors header block atop the code.",
     b: "A commercial suite showing the same code with the header block conspicuously gone.",
   },
@@ -509,6 +522,7 @@ export const BOSS_BESPOKE: Record<string, { a: string; b: string }> = {
     b: "A glossy retail lineup of finished dolls unmistakably grown from those sketches.",
   },
   "L13-BOSS": {
+    titleB: "Mino",
     a: "A falling-block puzzle screen: seven signature piece shapes in set colors, a tall well of exact proportions, ghost preview.",
     b: "A rival build with different chrome reproducing the same pieces, colors, well geometry, and arrangement exactly.",
   },
@@ -517,6 +531,7 @@ export const BOSS_BESPOKE: Record<string, { a: string; b: string }> = {
     b: "A new mobile platform's code re-declaring the same tree, its own implementations beneath.",
   },
   "L15-BOSS": {
+    titleB: "Course E-Reserves",
     a: "A stack of scholarly monographs, one chapter flagged within a whole volume.",
     b: "A university e-reserves screen offering exactly that flagged chapter to one course.",
   },
@@ -545,6 +560,7 @@ export const BOSS_BESPOKE: Record<string, { a: string; b: string }> = {
     b: "The same pose flattened to high-contrast silkscreen blocks in loud orange — an identical face, an art-print skin, sold to the same kind of magazine cover.",
   },
   "L22-BOSS": {
+    titleA: "OLD TENNESSEE", titleB: "Bad Beagle",
     a: "A famous square whiskey bottle with black-and-white label trade dress, product-photo formal.",
     b: "A squeaky rubber dog toy wearing that same square silhouette and label geometry, punning fictional name legible, sold as its maker's own product.",
   },
