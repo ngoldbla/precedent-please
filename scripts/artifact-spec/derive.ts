@@ -13,6 +13,7 @@ import {
   ARCHETYPES,
   Archetype,
   BOSS_BESPOKE,
+  SUBJECT_OVERRIDE,
   CLASS_GATES,
   COMPOSITIONS,
   DOCTRINE_OVERLAY,
@@ -248,7 +249,7 @@ export function deriveRow(c: Case, level: Level, synopsisIndex: number): SpecRow
   const archetype = reconcile(classification.archetype, cls);
   const spec = ARCHETYPES[archetype];
   const overlay = c.controllingPrecedentId ? DOCTRINE_OVERLAY[c.controllingPrecedentId] : undefined;
-  const bespoke = BOSS_BESPOKE[c.id];
+  const bespoke = SUBJECT_OVERRIDE[c.id] ?? BOSS_BESPOKE[c.id];
   const a = c.works.original;
   const b = c.works.accused;
   const mismatch = a.kind !== b.kind;
