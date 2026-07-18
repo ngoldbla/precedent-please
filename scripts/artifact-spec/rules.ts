@@ -80,29 +80,44 @@ export type RelationClass = "copy" | "partial" | "reworked" | "independent";
 
 /**
  * Automated pass/fail thresholds per relation class, applied by
- * scripts/validate-exhibits.ts. CALIBRATE DURING THE PILOT — these are priors.
+ * scripts/validate-exhibits.ts.
+ *
+ * CALIBRATED against the 2026-07 pilot (4 pairs): raw dHash proved alignment-sensitive
+ * (a visually perfect diptych copy scored 26 from the split's slight zoom, while two
+ * genuinely different banded posters scored 13), so the copy/partial gates lean on
+ * hue distance + structure correlation, with dHash only as a loose sanity bound.
+ * Reference points: perfect copy pair → dHash 26, hue 0.12, struct 0.54; different
+ * banded pair → dHash 13, hue 0.51, struct 0.79; unrelated pair → hue 0.78, struct 0.18.
+ * Re-tune as more pilot data lands (n is still small).
+ *
  * dHash: 64-bit difference hash, Hamming distance. hueDist: 0..1 hue-histogram distance.
- * structSim: 0..1 grayscale structure similarity on downsampled luma.
+ * structSim: 0..1 grayscale luma correlation.
  */
-export const CLASS_GATES: Record<RelationClass, { text: string; dHashMax?: number; dHashMin?: number; hueMax?: number; hueMin?: number; structMin?: number }> = {
+export const CLASS_GATES: Record<
+  RelationClass,
+  { text: string; dHashMax?: number; dHashMin?: number; hueMax?: number; hueMin?: number; structMin?: number; structMax?: number }
+> = {
   copy: {
-    text: "AUTO copy-gate: dHash Hamming ≤ 10/64 AND hue-histogram distance ≤ 0.20 — the pair must read as the same artifact.",
-    dHashMax: 10,
-    hueMax: 0.2,
+    text: "AUTO copy-gate: hue-histogram distance ≤ 0.25 AND structure ≥ 0.50 (dHash ≤ 32 sanity) — the pair must read as the same artifact.",
+    hueMax: 0.25,
+    structMin: 0.5,
+    dHashMax: 32,
   },
   partial: {
-    text: "AUTO partial-gate: dHash Hamming ≤ 22/64 AND hue-histogram distance ≤ 0.45 — clearly the same underlying work, visibly re-dressed.",
-    dHashMax: 22,
-    hueMax: 0.45,
+    text: "AUTO partial-gate: hue-histogram distance ≤ 0.50 AND structure ≥ 0.35 (dHash ≤ 40 sanity) — clearly the same underlying work, visibly re-dressed.",
+    hueMax: 0.5,
+    structMin: 0.35,
+    dHashMax: 40,
   },
   reworked: {
-    text: "AUTO rework-gate: structure similarity ≥ 0.50 AND hue-histogram distance ≥ 0.35 — same silhouette, overhauled surface.",
-    structMin: 0.5,
+    text: "AUTO rework-gate: structure ≥ 0.40 AND hue-histogram distance ≥ 0.35 — same silhouette, overhauled surface.",
+    structMin: 0.4,
     hueMin: 0.35,
   },
   independent: {
-    text: "AUTO independent-gate: dHash Hamming ≥ 24/64 — the compositions must NOT match; a shared silhouette FAILS (it would falsely read as copying).",
-    dHashMin: 24,
+    text: "AUTO independent-gate: structure ≤ 0.35 AND dHash ≥ 20/64 — the compositions must NOT match; a shared silhouette FAILS (it would falsely read as copying).",
+    structMax: 0.35,
+    dHashMin: 20,
   },
 };
 

@@ -151,6 +151,7 @@ async function judge(row: SpecRow): Promise<Verdict | null> {
   if (g.hueMax !== undefined && hue > g.hueMax) fails.push(`hue ${hue.toFixed(2)} > ${g.hueMax}`);
   if (g.hueMin !== undefined && hue < g.hueMin) fails.push(`hue ${hue.toFixed(2)} < ${g.hueMin}`);
   if (g.structMin !== undefined && ss < g.structMin) fails.push(`struct ${ss.toFixed(2)} < ${g.structMin}`);
+  if (g.structMax !== undefined && ss > g.structMax) fails.push(`struct ${ss.toFixed(2)} > ${g.structMax}`);
   return fails.length
     ? { row, status: "fail", detail: `${metrics} — ${fails.join("; ")}` }
     : { row, status: "pass", detail: metrics };

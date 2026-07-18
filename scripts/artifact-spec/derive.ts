@@ -186,15 +186,23 @@ function anchorClause(seedKey: string, composition?: string): { text: string; co
 }
 
 function titleClause(title: string, kind: Case["works"]["original"]["kind"]): string {
+  // Pilot lesson: kinds that forbid baked text still need the title as a SUBJECT hint,
+  // or thin captions leave the generator improvising abstract filler.
   return MEDIUM[kind].diegeticText
     ? `The artifact prominently bears the fictional title "${title}" rendered as part of its design.`
-    : "";
+    : `The work's subject and mood evoke its fictional title "${title}" — do not render the title as text.`;
 }
 
-function subjectClause(c: Case, role: "original" | "accused", bespoke?: string): string {
+function subjectClause(c: Case, role: "original" | "accused", archetype: Archetype, bespoke?: string): string {
   if (bespoke) return bespoke;
   const ex = c.works[role];
-  return `${MEDIUM[ex.kind].frag}, depicting: ${ex.caption}.`;
+  // Pilot lesson: a facts-copied "code" exhibit must read as the DATA on screen, not
+  // as a code editor, or the copied-information clue disappears.
+  const frag =
+    archetype === "facts-copied" && ex.kind === "code"
+      ? "a computer monitor photographed straight-on, showing a dense data-table interface (rows of listings, no code)"
+      : MEDIUM[ex.kind].frag;
+  return `${frag}, depicting: ${ex.caption}.`;
 }
 
 /** The controlled-difference clause appended to Exhibit B's prompt. */
@@ -240,20 +248,25 @@ export function deriveRow(c: Case, level: Level, synopsisIndex: number): SpecRow
       ? anchorClause(`${c.id}:rework`, anchorA.composition)
       : anchorA;
 
+  // Pilot lesson: Ideogram has no negative-prompt input, so the standing constraints
+  // must travel inside the prompt itself or they never reach the model.
+  const constraints = `Constraints: ${NEGATIVE_CONSTRAINTS}`;
   const promptA = joinPrompt(
-    subjectClause(c, "original", bespoke?.a),
+    subjectClause(c, "original", archetype, bespoke?.a),
     titleClause(a.title, a.kind),
     overlay?.a,
     anchorA.text,
     STYLE_BLOCK,
+    constraints,
   );
   const promptB = joinPrompt(
-    subjectClause(c, "accused", bespoke?.b),
+    subjectClause(c, "accused", archetype, bespoke?.b),
     titleClause(b.title, b.kind),
     overlay?.b,
     deltaClause(archetype, mismatch, b.kind),
     anchorB.text,
     STYLE_BLOCK,
+    constraints,
   );
 
   // Diptych: one 2:1 sheet split at the gutter. Only coherent when both panels share
@@ -263,15 +276,16 @@ export function deriveRow(c: Case, level: Level, synopsisIndex: number): SpecRow
   const diptychPrompt = diptychEligible
     ? joinPrompt(
         `A single flat evidence sheet: two side-by-side panels of equal size separated by a thin plain gutter, no labels or captions — each panel is ${MEDIUM[a.kind].frag}.`,
-        `LEFT panel — ${subjectClause(c, "original", bespoke?.a)}`,
+        `LEFT panel — ${subjectClause(c, "original", archetype, bespoke?.a)}`,
         titleClause(a.title, a.kind),
         overlay?.a,
-        `RIGHT panel — ${subjectClause(c, "accused", bespoke?.b)}`,
+        `RIGHT panel — ${subjectClause(c, "accused", archetype, bespoke?.b)}`,
         titleClause(b.title, b.kind),
         overlay?.b,
         deltaClause(archetype, mismatch, b.kind).replace(/^This exhibit/, "The right panel").replace(/the counterpart('s)?/g, "the left panel$1"),
         anchorA.text,
         STYLE_BLOCK,
+        constraints,
       )
     : "";
 
