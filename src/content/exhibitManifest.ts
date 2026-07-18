@@ -16,8 +16,36 @@ export const EXHIBIT_ART: Record<string, ExhibitArtEntry> = {
     "a": "L1-S2-a",
     "b": "L1-S2-b"
   },
+  "L2-S1": {
+    "a": "L2-S1-a",
+    "b": "L2-S1-b"
+  },
   "L3-S3": {
     "a": "L3-S3-a",
     "b": "L3-S3-b"
+  },
+  "L4-S1": {
+    "a": "L4-S1-a",
+    "b": "L4-S1-b"
+  },
+  "L5-BOSS": {
+    "a": "L5-BOSS-a",
+    "b": "L5-BOSS-b"
+  },
+  "L6-BOSS": {
+    "a": "L6-BOSS-a",
+    "b": "L6-BOSS-b"
+  },
+  "L8-S44": {
+    "a": "L8-S44-a",
+    "b": "L8-S44-b"
+  },
+  "L13-BOSS": {
+    "a": "L13-BOSS-a",
+    "b": "L13-BOSS-b"
+  },
+  "L22-S1": {
+    "a": "L22-S1-a",
+    "b": "L22-S1-b"
   }
 };
