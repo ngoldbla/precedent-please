@@ -7,6 +7,7 @@
  * "Check the cite" opens this drawer scrolled to (and highlighting) the cited rule.
  */
 
+import { PrivacyLinks } from "./PrivacyLinks";
 import { useEffect, useRef } from "react";
 import type { Terminology } from "../engine/factors";
 import type { Precedent, Regime } from "../engine/types";
@@ -134,6 +135,8 @@ export function RulebookDrawer({
         {lockedCount > 0 && (
           <div className="rb-locked">{lockedCount} more rule{lockedCount === 1 ? "" : "s"} unlock as later dockets put them in play.</div>
         )}
+
+        <PrivacyLinks />
       </div>
     </aside>
   );
