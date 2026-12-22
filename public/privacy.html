@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Privacy · Precedent, Please</title>
+<style>
+@font-face { font-family: "IBM Plex Sans"; font-weight: 300; font-display: swap; src: url(/fonts/IBMPlexSans-Light.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url(/fonts/IBMPlexSans-Regular.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url(/fonts/IBMPlexSans-SemiBold.woff2) format("woff2"); }
+:root {
+  /* Consent banner (public/consent.js) */
+  --consent-bg: #ffffff;
+  --consent-fg: #161616;
+  --consent-muted: #525252;
+  --consent-accent: #0f62fe;
+  --consent-accent-fg: #ffffff;
+  --consent-border: #161616;
+  --consent-radius: 0;
+  --consent-button-radius: 0;
+  --consent-focus: #161616;
+  --consent-shadow: none;
+  --consent-font: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+}
+body { margin: 0; background: #ffffff; color: #161616; font: 400 16px/1.5 "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; letter-spacing: 0.16px; }
+main { max-width: 640px; margin: 0 auto; padding: 32px 16px; }
+h1 { margin: 24px 0 0; font-size: 42px; font-weight: 300; line-height: 1.2; letter-spacing: 0; }
+h2 { margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid #e0e0e0; font-size: 16px; font-weight: 600; }
+p { margin: 0 0 12px; }
+.date { color: #525252; font-size: 14px; }
+a { color: #0f62fe; }
+footer { background: #161616; padding: 24px 16px; text-align: center; }
+footer a { color: #ffffff; }
+</style>
+<script src="/consent.js" defer data-site="Precedent, Please" data-privacy="/privacy" data-theme="light"></script>
+</head>
+<body>
+  <main>
+    <p class="back"><a href="/">Precedent, Please</a></p>
+    <h1>Privacy</h1>
+    <p class="date">Last updated December 22, 2026</p>
+    <h2>Who is responsible</h2>
+    <p>Page counting on this site is run by Aquilops LLC, which hosts it. Contact us through <a href="https://aquilops.org/contact">the Aquilops contact page</a>.</p>
+    <h2>Page counting, only if you say yes</h2>
+    <p>We use Vercel Web Analytics to see which pages get visited. It records the time, the page address, the site you came from, your rough location (country, region and city), your device type, operating system and browser. It sets no cookies. Visitors are told apart by a code made from the request, which is discarded after 24 hours. Anything after a ? or # in the address is removed before it is sent.</p>
+    <p>Our legal basis is your consent (GDPR article 6(1)(a)). We can view these counts for 12 months; Vercel may keep them longer. Vercel Inc., in the United States, processes this data for us.</p>
+    <h2>Changing your mind</h2>
+    <p>Use “Privacy choices” on the opening page, in the Rulebook, or at the bottom of this page, at any time. Saying no changes nothing about how the game works.</p>
+    <h2>Hosting</h2>
+    <p>Vercel receives your IP address and request details to deliver the pages and keep the site secure. Our legal basis is legitimate interest.</p>
+    <h2>Saved in your browser</h2>
+    <p>Your yes or no to page counting, for six months.</p>
+    <p>A note that you have seen the opening page. It is cleared when you close the tab. Your progress is not saved anywhere.</p>
+    <h2>Other services this site uses</h2>
+    <p>None. The game’s code, fonts and artwork all come from this site.</p>
+    <h2>Your rights</h2>
+    <p>You can ask to see, correct or delete personal data about you, object to its use, and complain to your local data protection authority.</p>
+  </main>
+  <footer><a href="/privacy" data-consent-open>Privacy choices</a></footer>
+</body>
+</html>

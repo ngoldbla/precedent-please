@@ -8,8 +8,15 @@
       name="description"
       content="A Papers, Please-style copyright-examiner sim. Stamp INFRINGES / FAIR USE / DISMISS against a rulebook that grows by precedent."
     />
-    <!-- Vercel Web Analytics: cookieless page view counts -->
-    <script defer src="/_vercel/insights/script.js"></script>
+    <!-- Asks first; loads Vercel Web Analytics only after a yes. -->
+    <script src="/consent.js" defer data-site="Precedent, Please" data-privacy="/privacy" data-theme="light"></script>
+    <!-- A career is not saved, so the privacy page opens beside the game, not over it. -->
+    <script>
+      document.addEventListener("click", function (e) {
+        var a = e.composedPath()[0];
+        if (a instanceof HTMLAnchorElement && a.getAttribute("href") === "/privacy" && !a.hasAttribute("data-consent-open")) a.target = "_blank";
+      }, true);
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -20,6 +20,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Regime } from "../engine/types";
 import { LEVELS } from "../content/levels";
+import { PrivacyLinks } from "./PrivacyLinks";
 
 /** The five divisions, in the order the campaign rotates through them (DESIGN.md §12). */
 const DIVISIONS: { id: Regime; name: string; blurb: string }[] = [
@@ -127,6 +128,7 @@ export function Welcome({ totalLevels, onEnter }: { totalLevels: number; onEnter
           </button>
           <span className="boot__actions-note">Docket 1 of {totalLevels} · Copyright Division</span>
         </div>
+        <PrivacyLinks />
       </div>
     </section>
   );

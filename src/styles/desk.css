@@ -65,6 +65,18 @@
   --font: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   /* Drawer width used for both the panel and the rail-tab offset math. */
   --drawer-w: 372px;
+  /* Consent banner (public/consent.js) */
+  --consent-bg: #ffffff;
+  --consent-fg: #161616;
+  --consent-muted: #525252;
+  --consent-accent: #0f62fe;
+  --consent-accent-fg: #ffffff;
+  --consent-border: #161616;
+  --consent-radius: 0;
+  --consent-button-radius: 0;
+  --consent-focus: #161616;
+  --consent-shadow: none;
+  --consent-font: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
 }
 
 * {
@@ -1797,4 +1809,13 @@ button {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ============ Privacy links (opening page, Rulebook) ============ */
+.privacy-links {
+  margin: 24px 0 0;
+  font-size: 12px;
+}
+.privacy-links a {
+  color: inherit;
 }
